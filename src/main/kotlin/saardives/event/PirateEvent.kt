@@ -19,6 +19,7 @@ class PirateEvent(
         if (ship != null) {
             ship.task?.toBeRemoved = true
             ship.decoupleShips() // In case if the ship was refueling some ship
+            ship.corporation.removeShip(ship)
             oceanMap.removeShip(ship)
         }
         Logger.logEvent(id, JsonKeys.PIRATE_ATTACK)

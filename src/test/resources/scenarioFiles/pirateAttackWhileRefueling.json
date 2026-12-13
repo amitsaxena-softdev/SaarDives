@@ -1,0 +1,26 @@
+{
+    "garbage": [
+        {
+            "id": 1,
+            "type": "PLASTIC",
+            "location": 28,
+            "amount": 1000
+        },
+        {
+            "id": 2,
+            "type": "PLASTIC",
+            "location": 74,
+            "amount": 300
+        }
+    ],
+    "events": [
+        {
+            "id": 1,
+            "type": "PIRATE_ATTACK",
+            "tick": 6,
+            "shipID": 0
+        }
+    ],
+    "tasks": [],
+    "rewards": []
+}

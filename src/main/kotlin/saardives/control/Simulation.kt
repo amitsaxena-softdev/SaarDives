@@ -40,7 +40,6 @@ class Simulation(
             Logger.logTickStart(currentTick)
 
             for (corporation in corporations) {
-                corporation.ships.removeIf { !oceanMap.getShipExists(it) }
                 visibilityHandler.updateCorpInformation(corporation)
                 corporation.assignedShipsPerTile.clear()
             }

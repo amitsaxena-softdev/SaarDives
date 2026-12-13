@@ -30,4 +30,16 @@ data class Corporation(
     val shipsRefuelStationEnded: MutableList<Ship> = mutableListOf()
     val shipStartedRepairing: MutableList<Ship> = emptyList<Ship>().toMutableList()
     val shipsDoneRepairing: MutableList<Ship> = emptyList<Ship>().toMutableList()
+
+    /**
+     * Forgets a ship that has left the simulation, so that no phase serves it in a later tick. Refueling and repair
+     * at a station take two ticks, so their queues can still hold a ship that pirates sank in between.
+     */
+    fun removeShip(ship: Ship) {
+        ships.remove(ship)
+        shipsRefuelStationStarted.remove(ship)
+        shipsRefuelStationEnded.remove(ship)
+        shipStartedRepairing.remove(ship)
+        shipsDoneRepairing.remove(ship)
+    }
 }

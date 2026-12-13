@@ -145,13 +145,6 @@ data class OceanMap(
     }
 
     /**
-     * Checks if ship is still on map.
-     */
-    fun getShipExists(ship: Ship): Boolean {
-        return ship in shipToTile
-    }
-
-    /**
      * Gets the maximum garbage id.
      */
     fun getMaxGarbageId(): Int {
