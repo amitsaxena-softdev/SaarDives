@@ -6,10 +6,10 @@ import saardives.enums.TileType
 import saardives.parser.SimulationData
 
 /**
- * The Simulation class
+ * One simulation of the parsed input for [maxTicks] ticks. Create it, then call [run] once.
  */
 class Simulation(
-    val simulationData: SimulationData,
+    private val simulationData: SimulationData,
     private val maxTicks: Int
 ) {
     private val oceanMap =
@@ -25,18 +25,17 @@ class Simulation(
     private val driftHandler = DriftHandler(oceanMap)
     private val movementHandler = MovementHandler(pathFinder, oceanMap, visibilityHandler)
     private val shipHandler = ShipHandler(oceanMap, visibilityHandler, corporations, statistics)
+    private var hasRun = false
 
-    init {
+    /**
+     * Simulates every tick and logs each action, then the statistics.
+     */
+    fun run() {
+        check(!hasRun) { "A simulation can only run once." }
+        hasRun = true
 
         oceanMap.tiles.values.removeIf { it.type == TileType.LAND }
         Logger.logSimStart()
-        run()
-    }
-
-    /**
-     * run the simulation
-     */
-    private fun run() {
         for (currentTick in 0 until maxTicks) {
             Logger.logTickStart(currentTick)
 

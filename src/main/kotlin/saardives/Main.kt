@@ -34,7 +34,7 @@ fun main(args: Array<String>) {
     }
     val simulationData = Parser().parse(listOf(options.map, options.corporations, options.scenario))
         .getOrElse { fail(EXIT_FILE_PROBLEM, it.message.orEmpty()) }
-    Simulation(simulationData, options.maxTicks)
+    Simulation(simulationData, options.maxTicks).run()
 }
 
 /**

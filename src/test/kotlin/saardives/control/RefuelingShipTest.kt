@@ -32,7 +32,7 @@ class RefuelingShipTest {
         corporation.ships.add(refuelingShip)
         oceanMap.addShip(refuelingShip, oceanMap.getShipTile(shipInNeed))
 
-        Simulation(simulationData, 10)
+        Simulation(simulationData, 10).run()
 
         // Only a refueling station can raise a refueling ship's capacity.
         assertTrue(
@@ -65,7 +65,7 @@ class RefuelingShipTest {
         otherCorporation.ships.add(refuelingShip)
         oceanMap.addShip(refuelingShip, startTile)
 
-        Simulation(simulationData, 1)
+        Simulation(simulationData, 1).run()
 
         assertNotEquals(
             startTile,

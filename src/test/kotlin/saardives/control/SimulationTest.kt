@@ -3,29 +3,45 @@ package saardives.control
 import org.junit.jupiter.api.Test
 import saardives.Logger
 import saardives.parser.Parser
+import saardives.parser.SimulationData
 import java.io.PrintWriter
 import java.io.StringWriter
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class SimulationTest {
-    /** Parses and simulates the example input in this JVM and returns the statistics lines of its log. */
-    private fun simulateAndReadStatistics(): List<String> {
+    private fun parseExample(): SimulationData = Parser().parse(
+        listOf(
+            "src/test/resources/mapFiles/worldMap3.json",
+            "src/test/resources/corporationFiles/smallCorp2.json",
+            "src/test/resources/scenarioFiles/unload1.json"
+        )
+    ).getOrThrow()
+
+    /** Runs [action] with the log written to a string instead of standard output and returns that log. */
+    private fun captureLog(action: () -> Unit): String {
         val log = StringWriter()
         val standardOutput = Logger.printer
         Logger.printer = PrintWriter(log)
         try {
-            val simulationData = Parser().parse(
-                listOf(
-                    "src/test/resources/mapFiles/worldMap3.json",
-                    "src/test/resources/corporationFiles/smallCorp2.json",
-                    "src/test/resources/scenarioFiles/unload1.json"
-                )
-            ).getOrThrow()
-            Simulation(simulationData, 3)
+            action()
         } finally {
             Logger.printer = standardOutput
         }
-        return log.toString().lines().filter { it.startsWith("Simulation Statistics:") }
+        return log.toString()
+    }
+
+    @Test
+    fun testCreatingASimulationLogsNothing() {
+        val simulationData = parseExample()
+        assertEquals("", captureLog { Simulation(simulationData, 3) })
+    }
+
+    @Test
+    fun testASimulationRunsOnlyOnce() {
+        val simulation = Simulation(parseExample(), 1)
+        captureLog { simulation.run() }
+        assertFailsWith<IllegalStateException> { captureLog { simulation.run() } }
     }
 
     @Test
@@ -37,7 +53,11 @@ class SimulationTest {
             "Simulation Statistics: Total amount of chemicals collected: 0.",
             "Simulation Statistics: Total amount of garbage still in the ocean: 300."
         )
-        assertEquals(expected, simulateAndReadStatistics(), "first simulation")
-        assertEquals(expected, simulateAndReadStatistics(), "second simulation in the same JVM")
+        repeat(2) { run ->
+            val simulationData = parseExample()
+            val log = captureLog { Simulation(simulationData, 3).run() }
+            val statistics = log.lines().filter { it.startsWith("Simulation Statistics:") }
+            assertEquals(expected, statistics, "simulation ${run + 1} in this JVM")
+        }
     }
 }
