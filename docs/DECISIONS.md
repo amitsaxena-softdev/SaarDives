@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 2026-12-13: Tasks for ships that pirates sank
+
+**Decision:** If pirates have sunk a task's ship by the tick the task starts, the task is dropped without a log
+line. If they sink a task's reward ship before the task is finished, nobody gets the reward and no reward line is
+logged.
+
+**Reason:** In both cases the simulation crashed. The log has no line for a dropped task or a lost reward, and the
+simulation already drops a task without a line when its destination is out of reach.
+
+**Rejected alternatives:** A new log line, which would change the log format that the tests check; giving the
+reward to another ship; rejecting such scenarios in the parser, which would refuse inputs that are valid.
+
 ## 2026-12-13: Run detekt without type resolution
 
 **Decision:** The build runs the plain `detekt` task over all source sets. Its own Kotlin compiler stays on the
@@ -29,7 +41,7 @@ runs every test on 17 whatever the CI matrix says.
 
 ## 2026-12-13: Run the system tests with an in-repo JUnit harness
 
-**Decision:** The 72 end-to-end tests extend a small `SystemTest` base class in `src/systemtest`. Each test starts
+**Decision:** The end-to-end tests extend a small `SystemTest` base class in `src/systemtest`. Each test starts
 the simulator's command line in its own JVM, reads standard output and compares it line by line. The tests run in
 parallel as the Gradle task `systemTest`, which `check` and `build` depend on.
 

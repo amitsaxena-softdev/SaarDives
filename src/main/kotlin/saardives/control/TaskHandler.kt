@@ -49,7 +49,12 @@ class TaskHandler(
      * @param task the task that should be activated
      */
     private fun activateTask(task: Task) {
-        val ship = oceanMap.shipToTile.keys.first { ship -> ship.id == task.shipId }
+        val ship = findShip(task.shipId)
+        if (ship == null) {
+            // Pirates sank the ship before the task started, so the task is dropped.
+            task.toBeRemoved = true
+            return
+        }
         val shipTile = oceanMap.shipToTile[ship] ?: return
         val distanceWithFuel = ship.getDistanceWithFuel()
         if (pathFinder.isReachableWithinDistance(shipTile, setOf(task.destination), distanceWithFuel)) {
@@ -68,11 +73,17 @@ class TaskHandler(
      * @param task the task was achieved
      */
     private fun giveReward(task: Task) {
-        val ship = oceanMap.shipToTile.keys.first { it.id == task.rewardShipId }
+        // If pirates sank the reward ship while the task was being done, nobody gets the reward.
+        val ship = findShip(task.rewardShipId) ?: return
         ship.reward.add(task.reward.type)
         changeParameters(ship, task.reward)
         Logger.logReward(task.id, ship.id, task.reward.type)
     }
+
+    /**
+     * Returns the ship with the given ID, or null if pirates have sunk it.
+     */
+    private fun findShip(id: Int): Ship? = oceanMap.shipToTile.keys.firstOrNull { it.id == id }
 
     /**
      * helper function that changes the behavior of a ship according to the reward.

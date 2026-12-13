@@ -1,0 +1,36 @@
+{
+    "garbage": [
+        {
+            "id": 1,
+            "type": "OIL",
+            "location": 4,
+            "amount": 200
+        }
+    ],
+    "events": [
+        {
+            "id": 1,
+            "type": "PIRATE_ATTACK",
+            "tick": 0,
+            "shipID": 0
+        }
+    ],
+    "tasks": [
+        {
+            "id": 1,
+            "type": "EXPLORE",
+            "tick": 0,
+            "shipID": 0,
+            "targetTile": 12,
+            "rewardID": 1,
+            "rewardShipID": 0
+        }
+    ],
+    "rewards": [
+        {
+            "id": 1,
+            "type": "TELESCOPE",
+            "visibilityRange": 2
+        }
+    ]
+}
