@@ -1,10 +1,9 @@
-package general
+package saardives.parser
 
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
-import saardives.parser.Parser
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 

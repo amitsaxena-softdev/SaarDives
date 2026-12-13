@@ -1,15 +1,14 @@
-package general
+package saardives.control
 
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
-import saardives.control.Simulation
 import saardives.parser.Parser
 import saardives.parser.SimulationData
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-class NoFuelTime {
+class EventDisruption {
     private var simulationData = SimulationData()
 
     @BeforeEach
@@ -18,8 +17,8 @@ class NoFuelTime {
         val simulationDataRes = parser.parse(
             listOf(
                 "src/test/resources/mapFiles/worldMap2.json",
-                "src/test/resources/corporationFiles/smallCorp11.json",
-                "src/test/resources/scenarioFiles/unload2.json"
+                "src/test/resources/corporationFiles/smallCorp.json",
+                "src/test/resources/scenarioFiles/typhoon6.json"
             )
         )
         simulationData = simulationDataRes.getOrThrow()
@@ -39,15 +38,6 @@ class NoFuelTime {
         val ship3 = corporation?.ships?.get(2)
         assertNotNull(ship3)
 
-        simulationData.harbors[0]?.refuelingStation?.refuelTimes = 2
-
-        Simulation(simulationData, 15)
-    }
-
-    @Test
-    fun testTryingAgain() {
-        simulationData.corporations[0]?.credits = 1000
-        simulationData.harbors[0]?.refuelingStation?.refuelTimes = 1
         Simulation(simulationData, 15)
     }
 }

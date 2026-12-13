@@ -1,10 +1,8 @@
-package general
+package saardives.parser
 
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
-import saardives.parser.MapParser
-import saardives.parser.SimulationData
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
