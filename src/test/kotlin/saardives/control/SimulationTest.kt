@@ -1,11 +1,9 @@
 package saardives.control
 
 import org.junit.jupiter.api.Test
-import saardives.Logger
+import saardives.captureLog
 import saardives.parser.Parser
 import saardives.parser.SimulationData
-import java.io.PrintWriter
-import java.io.StringWriter
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
@@ -17,19 +15,6 @@ class SimulationTest {
             "src/test/resources/scenarioFiles/unload1.json"
         )
     ).getOrThrow()
-
-    /** Runs [action] with the log written to a string instead of standard output and returns that log. */
-    private fun captureLog(action: () -> Unit): String {
-        val log = StringWriter()
-        val standardOutput = Logger.printer
-        Logger.printer = PrintWriter(log)
-        try {
-            action()
-        } finally {
-            Logger.printer = standardOutput
-        }
-        return log.toString()
-    }
 
     @Test
     fun testCreatingASimulationLogsNothing() {
