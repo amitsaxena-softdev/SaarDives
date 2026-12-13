@@ -1,6 +1,5 @@
 package saardives.event
 
-import saardives.Constants
 import saardives.Logger
 import saardives.data.Garbage
 import saardives.data.OceanMap
@@ -36,31 +35,12 @@ class TyphoonEvent(
 
         val affectedShips = affectedTiles.flatMap { oceanMap.getShipsOnTile(it) }
 
+        // A typhoon does everything that a weaker one does, and more.
         for (ship in affectedShips) {
-            when (strength) {
-                Constants.ONE -> {
-                    incFuelConsumed(ship)
-                }
-                Constants.TWO -> {
-                    incFuelConsumed(ship)
-                    destroyRewards(ship)
-                }
-                Constants.THREE -> {
-                    incFuelConsumed(ship)
-                    destroyRewards(ship)
-                    dispose(ship, oceanMap)
-                }
-                Constants.FOUR -> {
-                    incFuelConsumed(ship)
-                    destroyRewards(ship)
-                    dispose(ship, oceanMap)
-                    reduceAccelAndMaxVel(ship)
-                    // Ship will get damaged
-                    ship.behaviour = Behaviour.DAMAGED
-                    ship.isDamaged = true
-                    ship.task = null
-                }
-            }
+            incFuelConsumed(ship)
+            if (strength >= DESTROYS_REWARDS) destroyRewards(ship)
+            if (strength >= DISPOSES_GARBAGE) dispose(ship, oceanMap)
+            if (strength >= DAMAGES_SHIPS) damage(ship)
         }
         val shipIDs = affectedShips.map { it.id }.sorted()
         Logger.logTyphoonDamage(id, location.id, radius, shipIDs)
@@ -119,6 +99,16 @@ class TyphoonEvent(
     }
 
     /**
+     * Damages the ship: it gets slower and drops its task until it is repaired.
+     */
+    private fun damage(ship: Ship) {
+        reduceAccelAndMaxVel(ship)
+        ship.behaviour = Behaviour.DAMAGED
+        ship.isDamaged = true
+        ship.task = null
+    }
+
+    /**
      * Reduces the acceleration and maxVelocity
      * Also stores the original accel and the maxVel
      * @param ship which gets affected by the event
@@ -131,8 +121,20 @@ class TyphoonEvent(
         if (ship.originalMaxVel == null) {
             ship.originalMaxVel = ship.maxVelocity
         }
-        ship.acceleration = max(Constants.ONE, ship.acceleration - Constants.FOUR)
-        ship.maxVelocity = min(Constants.FORTY, ship.maxVelocity)
+        ship.acceleration = max(1, ship.acceleration - DAMAGED_ACCELERATION_LOSS)
+        ship.maxVelocity = min(DAMAGED_MAX_VELOCITY, ship.maxVelocity)
         ship.velocity = min(ship.velocity, ship.maxVelocity)
+    }
+
+    private companion object {
+        // The weakest typhoon strength that destroys rewards, that makes ships dump their garbage
+        // and that damages ships
+        const val DESTROYS_REWARDS = 2
+        const val DISPOSES_GARBAGE = 3
+        const val DAMAGES_SHIPS = 4
+
+        // A damaged ship's acceleration drops by this much, but not below 1, and its maximum velocity to at most this
+        const val DAMAGED_ACCELERATION_LOSS = 4
+        const val DAMAGED_MAX_VELOCITY = 40
     }
 }

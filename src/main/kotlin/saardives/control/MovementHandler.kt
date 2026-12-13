@@ -80,7 +80,7 @@ class MovementHandler(
         val otherRefuelingShips = oceanMap.getShipsOnTile(oceanMap.getShipTile(ship)).any {
             it.id != ship.id && it.type == ShipType.REFUELING &&
                 it.refuelingShip == null && it.corporation.id == ship.corporation.id
-        } && ship.fuel < Constants.HALF * ship.maxFuel
+        } && ship.isLowOnFuel
 
         // In case of emergency, the purchasing decision of coordinating ship gets cancelled
         if (onRestriction || needsToUnload) {
@@ -225,8 +225,7 @@ class MovementHandler(
     private fun refuelingShipBehavior(ship: Ship) {
         if (ship.targetedShip == null) {
             val otherShip = ship.corporation.ships.filter {
-                it.id != ship.id && it.fuel < Constants.HALF * it.maxFuel &&
-                    !it.isDamaged
+                it.id != ship.id && it.isLowOnFuel && !it.isDamaged
             }.minByOrNull { it.id }
             if (otherShip != null) {
                 ship.targetedShip = otherShip
@@ -470,7 +469,7 @@ class MovementHandler(
     private fun getRefuelingPathDefault(ship: Ship): List<Tile> {
         val shipTile = oceanMap.getShipTile(ship)
         val otherShips = ship.corporation.ships.filter {
-            it.fuel < Constants.HALF * it.maxFuel &&
+            it.isLowOnFuel &&
                 it.id != ship.id && !it.refuelingFromStation &&
                 it.refueledBy == null &&
                 !it.isDamaged

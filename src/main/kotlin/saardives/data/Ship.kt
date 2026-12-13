@@ -25,6 +25,10 @@ class Ship(
     var velocity = 0
     val reward = mutableListOf<RewardType>()
     var fuel = maxFuel
+
+    /** True if the ship has less than half of its fuel left, so that a refueling ship should serve it. */
+    val isLowOnFuel: Boolean get() = fuel * 2 < maxFuel
+
     var task: Task? = null
     var behaviour = Behaviour.DEFAULT
     val garbageCapacity = maxGarbageCapacity.toMutableMap()
