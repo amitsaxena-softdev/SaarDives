@@ -132,7 +132,6 @@ class MovementHandler(
     private fun move2(ship: Ship, hasTask: Boolean, needsToUnload: Boolean, goingToPurchase: Boolean) {
         when {
             hasTask -> {
-                // ship.corporation.decidedToPurchase = false // Purchase Decision cancelled
                 ship.refuelingFromStation = false
                 moveToTask(ship)
             }
@@ -280,7 +279,6 @@ class MovementHandler(
         // Ship won't move if there's a refueling ship on the same tile that can refuel it
         if (shipsTile.isNotEmpty()) {
             ship.velocity = 0
-            // task = null
             return
         }
 
@@ -328,7 +326,6 @@ class MovementHandler(
         // Now getting all the tiles from those harbors
         val refuelTiles = refuelHarbors.map { oceanMap.getTileByID(it.location).getOrNull() ?: return }.toSet()
         val path = pathFinder.getShortestPathToTileStation(shipTile, refuelTiles)
-        // ship.corporation.harbors not needed
         moveAlongPath(ship, path)
     }
 

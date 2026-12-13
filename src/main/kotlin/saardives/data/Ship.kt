@@ -22,7 +22,6 @@ class Ship(
     var visibilityRange: Int,
     val maxGarbageCapacity: MutableMap<GarbageType, Int>
 ) : Comparable<Ship> {
-    // val fuelConsumptionPerTile = fuelConsumption * Constants.TILE_DISTANCE
     var velocity = 0
     val reward = mutableListOf<RewardType>()
     var fuel = maxFuel
@@ -42,7 +41,6 @@ class Ship(
     var refuelingOwnCap = false
     var refuelOtherStarted = false
 
-    // var repairingStarted = false not required
     var purchasingStarted = false
     var targetHarbor: Harbor? = null // Stores the target harbor
     var isDamaged: Boolean = false
@@ -54,7 +52,6 @@ class Ship(
     var refuelCap = 0
     var refuelTim = 0
     var serviceAvailable = true
-    var refuelRefuelCap = false
     var refuelFuel = 0
 
     /**
@@ -144,7 +141,6 @@ class Ship(
     fun canRefuelShip(ship: Ship): Boolean {
         if (refuelFuel >= ship.maxFuel) {
             targetedShip = ship
-            // ship.corporation.refuelingOtherShips[this] = ship // might be needed
             return true
         }
         refuelingOwnCap = true

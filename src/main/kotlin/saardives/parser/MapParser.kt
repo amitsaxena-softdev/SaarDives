@@ -44,9 +44,6 @@ class MapParser(private var simulationData: SimulationData) {
         // Parsing all the tiles
         parseTiles(tiles).onFailure { return Result.failure(it) }
 
-        // Updating the simulationData itself rather than fetching the data from parseTiles()
-        // simulationData.tiles.putAll(tilesMap)
-
         // Initialising Harbor Parser and parsing harbors
         harborParser = HarborParser(simulationData)
         harborParser.parseHarbors(harborsJSONArray).onFailure { return Result.failure(it) }

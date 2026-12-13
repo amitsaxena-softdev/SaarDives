@@ -334,19 +334,6 @@ object Logger {
     }
 
     /**
-     * Log Refueling Ship refuels other ship
-     * */
-    fun logRefuelingOtherShips(refuelShipID: Int, otherShipID: Int, completed: Boolean) {
-        if (completed) {
-            printer.println("Refueling: Ship $refuelShipID started to refuel ship $otherShipID.")
-            printer.flush()
-        } else {
-            printer.println("Refueling: Ship $refuelShipID finished refueling ship $otherShipID.")
-            printer.flush()
-        }
-    }
-
-    /**
      * Logs the damage by Typhoon
      * */
     fun logTyphoonDamage(eventID: Int, tileID: Int, radius: Int, shipIDs: List<Int>) {

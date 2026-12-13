@@ -248,11 +248,9 @@ class ShipHandler(
         }
 
         if (ship.corporation.credits >= refuelingCost) {
-            // ship.decoupleShips() // Necessary?
             ship.refuelingFromStation = true
             ship.corporation.credits -= refuelingCost // Withdrawing the money from corporation
             val logRefuelCap = ship.refuelingOwnCap
-            // Logger.logRefuelingFromStationStarted(ship.id, shipTile.harborID ?: 0, true, refuelingCost, logRefuelCap)
             logShips[ship.id] = RefuelLogData(
                 ship.id,
                 shipTile.harborID ?: 0,
@@ -276,7 +274,6 @@ class ShipHandler(
                 null,
                 false
             )
-            // Logger.logRefuelingFromStationStarted(ship.id, shipTile.harborID ?: 0, false, null, false)
         }
         ship.velocity = 0
     }
@@ -299,7 +296,6 @@ class ShipHandler(
         ship.waitingAtHarbor = false
         val refuelingCost = ship.targetHarbor?.refuelingStation?.refuelCost ?: 0
 
-        // Logger.logRefuelingDone(ship.id, shipTile.harborID ?: 0)
         logShips[ship.id] = RefuelLogData(
             ship.id,
             shipTile.harborID ?: 0,
@@ -398,7 +394,6 @@ class ShipHandler(
      * Unload the given ship.
      */
     private fun unloadShip(ship: Ship) {
-        // val harborID = oceanMap.getShipTile(ship).harborID ?: 0 // Although we'll always get a harbor
         val harborID = ship.targetHarbor?.id ?: 0
         // Creating an ordered garbage type list
         val orderedGarbageType = listOf(GarbageType.PLASTIC, GarbageType.OIL, GarbageType.CHEMICALS)
@@ -467,7 +462,6 @@ class ShipHandler(
 
         // If the corp afford the repair
         if (ship.corporation.credits >= repairCost) {
-            // Logger.logRepair(ship.id, harborID, repairCost, true)
             logShips[ship.id] = Pair(harborID, repairCost)
             ship.corporation.credits -= repairCost
             ship.decoupleShips() // In case this ship is about to refuel some ship
@@ -501,7 +495,6 @@ class ShipHandler(
         repairShip(ship)
         ship.velocity = 0
         logShips[ship.id] = null
-        // Logger.logRepair(ship.id, null, null, false)
         ship.behaviour = Behaviour.DEFAULT
     }
 
@@ -532,7 +525,6 @@ class ShipHandler(
             // Saving the new ship props in the corporation
             ship.corporation.shipProp = ship.targetHarbor?.shipyardStation?.shipProp
             ship.corporation.shipDeliveryTime = ship.targetHarbor?.shipyardStation?.deliveryTime ?: 0
-            // ship.corporation.shipDeliveryTime-- // Counter started
             ship.corporation.newShipID = ++highestShipId
             ship.corporation.ordered = true
             ship.corporation.buyingLocation = ship.targetHarbor?.location ?: 0

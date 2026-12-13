@@ -30,5 +30,4 @@ data class Corporation(
     val shipsRefuelStationEnded: MutableList<Ship> = mutableListOf()
     val shipStartedRepairing: MutableList<Ship> = emptyList<Ship>().toMutableList()
     val shipsDoneRepairing: MutableList<Ship> = emptyList<Ship>().toMutableList()
-    val refuelingOtherShips: MutableMap<Ship, Ship> = mutableMapOf()
 }
