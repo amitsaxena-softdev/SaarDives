@@ -8,11 +8,13 @@ Audience: engineers and recruiters looking at the owner's portfolio. The README 
 
 ## Stack
 
-- Kotlin 1.9.24 on the JVM, compiled for JDK 17 (Gradle toolchain).
-- Gradle 8.10.2 wrapper. It only runs on JDK 17 for now; set `JAVA_HOME` to a JDK 17.
+- Kotlin 2.5.0 on the JVM, compiled for Java 17 (`jvmTarget` 17 and `-Xjdk-release=17`) by whichever JDK 17 or
+  newer runs Gradle; builds and tests are checked on JDK 17, 21 and 25.
+- Gradle 9.9.4 wrapper with a pinned distribution checksum.
 - Libraries: org.json and json-sKema (JSON parsing and schema validation), kotlin-logging with
   slf4j-simple.
-- Quality: kotlin-test (JUnit 5), detekt with detekt-formatting, JaCoCo.
+- Quality: kotlin-test (JUnit 5), detekt 1.23.8 with detekt-formatting (without type resolution, see
+  `docs/DECISIONS.md`), JaCoCo.
 
 ## Structure
 
@@ -29,7 +31,8 @@ Audience: engineers and recruiters looking at the owner's portfolio. The README 
 
 - Everything (compile, unit and system tests, detekt, jar): `./gradlew build`
 - Unit tests: `./gradlew test`; system tests: `./gradlew systemTest`, one test: `--tests '*RefuelSimple3'`
-- Lint: `./gradlew detektMain detektTest detektSystemtest`
+- Lint: `./gradlew detekt` (all source sets; skipped on JDK 25 and newer, where detekt 1.23 cannot start). Do not
+  use `detektMain` and friends: their type resolution reports false positives on Kotlin 2.5.
 - Run: `./gradlew run --args="--map <file> --corporations <file> --scenario <file> --max_ticks <n>"`
 
 ## Conventions

@@ -1,104 +1,79 @@
+import io.gitlab.arturbosch.detekt.Detekt
+import io.gitlab.arturbosch.detekt.getSupportedKotlinVersion
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
-    kotlin("jvm") version "1.9.24"
-    id("io.gitlab.arturbosch.detekt").version("1.23.7")
+    kotlin("jvm") version "2.5.0"
+    id("io.gitlab.arturbosch.detekt") version "1.23.8"
     jacoco
     application
-}
-
-sourceSets {
-    main {
-        kotlin.srcDir("src/main/kotlin")
-        resources.srcDir("src/main/resources")
-    }
-    test {
-        kotlin.srcDir("src/test/kotlin")
-        resources.srcDir("src/test/resources")
-        compileClasspath += sourceSets.main.get().output
-        runtimeClasspath += sourceSets.main.get().output
-    }
-    create("systemtest") {
-        kotlin.srcDir("src/systemtest/kotlin")
-        resources.srcDir("src/systemtest/resources")
-        compileClasspath += sourceSets.main.get().output
-        runtimeClasspath += sourceSets.main.get().output
-    }
-}
-
-tasks.wrapper {
-    distributionType = Wrapper.DistributionType.ALL
 }
 
 repositories {
     mavenCentral()
 }
 
+val systemtest: SourceSet = sourceSets.create("systemtest")
+
 dependencies {
-    // Logging
     implementation("io.github.oshai:kotlin-logging-jvm:7.0.0")
-    implementation("org.slf4j:slf4j-simple:2.0.7")
     implementation("org.slf4j:slf4j-api:2.0.7")
-
-    // Detekt
-    val version = "1.23.7"
-    detektPlugins("io.gitlab.arturbosch.detekt:detekt-formatting:$version")
-
-    // JSON
+    implementation("org.slf4j:slf4j-simple:2.0.7")
     implementation("org.json:json:20240303")
     implementation("com.github.erosb:json-sKema:0.16.0")
 
-    // Testing
     testImplementation(kotlin("test"))
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
-    // System Tests
     "systemtestImplementation"(kotlin("test-junit5"))
+    "systemtestRuntimeOnly"("org.junit.platform:junit-platform-launcher")
+
+    detektPlugins("io.gitlab.arturbosch.detekt:detekt-formatting:1.23.8")
 }
 
-tasks.register("detectSuppressions") {
-    sourceSets.main.get().kotlin.forEach {
-        val regex = Regex("@.*suppress(.*)")
-        File(it.path).forEachLine { line ->
-            if (regex.containsMatchIn(line.lowercase())) {
-                throw GradleException("Suppressions of analysis tools detected in the following file: " + it.path)
-            }
-        }
-    }
-    sourceSets.test.get().kotlin.forEach {
-        val regex = Regex("@.*suppress(.*)")
-        File(it.path).forEachLine { line ->
-            if (regex.containsMatchIn(line.lowercase())) {
-                throw GradleException("Suppressions of analysis tools detected in the following file: " + it.path)
-            }
-        }
-    }
-    sourceSets["systemtest"].kotlin.forEach {
-        val regex = Regex("@.*suppress(.*)")
-        File(it.path).forEachLine { line ->
-            if (regex.containsMatchIn(line.lowercase())) {
-                throw GradleException("Suppressions of analysis tools detected in the following file: " + it.path)
-            }
-        }
+// Compile for Java 17 with whichever JDK (17 or newer) runs Gradle, so the tests also run on that JDK.
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_17
+        freeCompilerArgs.add("-Xjdk-release=17")
     }
 }
 
-tasks.withType<Copy> {
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+application {
+    mainClass = "saardives.MainKt"
+}
+
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
+    testLogging {
+        events("failed")
+        exceptionFormat = TestExceptionFormat.FULL
+    }
 }
 
 tasks.test {
-    useJUnitPlatform()
     finalizedBy(tasks.jacocoTestReport)
+}
+
+jacoco {
+    toolVersion = "0.8.16"
 }
 
 tasks.jacocoTestReport {
     dependsOn(tasks.test)
 }
 
-val systemTest by tasks.registering(Test::class) {
+val systemTest = tasks.register<Test>("systemTest") {
     description = "Runs the simulator's command line on example input and checks the log line by line."
     group = LifecycleBasePlugin.VERIFICATION_GROUP
-    testClassesDirs = sourceSets["systemtest"].output.classesDirs
-    classpath = sourceSets["systemtest"].runtimeClasspath
-    useJUnitPlatform()
+    testClassesDirs = systemtest.output.classesDirs
+    classpath = systemtest.runtimeClasspath
     shouldRunAfter(tasks.test)
 
     // Each test starts the simulator in its own JVM, so it needs the simulator's classpath and main class.
@@ -115,32 +90,48 @@ val systemTest by tasks.registering(Test::class) {
     )
     systemProperty("junit.jupiter.execution.parallel.enabled", "true")
     systemProperty("junit.jupiter.execution.parallel.mode.default", "concurrent")
-    testLogging {
-        events("failed")
-        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
-    }
 }
 
-tasks.check {
-    dependsOn(systemTest)
-}
-
-kotlin {
-    jvmToolchain(17)
-}
-
+// detekt runs without type resolution: detekt 1.23 cannot read the metadata of Kotlin 2.5 libraries, so its
+// type-aware rules would report false positives. The `detekt` task checks all source sets and `check` runs it.
 detekt {
-    toolVersion = "1.23.7"
+    source.setFrom("src/main/kotlin", "src/test/kotlin", "src/systemtest/kotlin")
     config.setFrom("config/detekt/detekt.yml")
     buildUponDefaultConfig = true
 }
 
-tasks.build {
-    dependsOn(tasks["detectSuppressions"])
-    dependsOn(tasks.javadoc)
-    dependsOn(tasks.detektMain)
-    dependsOn(tasks.detektTest)
-    dependsOn(tasks["detektSystemtest"])
+// detekt 1.23 is built on Kotlin 2.0; keep its own compiler on that version.
+configurations.matching { it.name == "detekt" }.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.jetbrains.kotlin") {
+            useVersion(getSupportedKotlinVersion())
+        }
+    }
+}
+
+// detekt's compiler only knows JVM targets up to 22, and by default it uses the JDK that runs Gradle. It also
+// cannot start on JDK 25 or newer; lint results do not depend on the JDK, so CI lints on JDK 17 and 21.
+tasks.withType<Detekt>().configureEach {
+    jvmTarget = "17"
+    onlyIf("detekt 1.23 runs on JDK 24 or older") { JavaVersion.current() < JavaVersion.VERSION_25 }
+}
+
+val detectSuppressions = tasks.register("detectSuppressions") {
+    description = "Fails if a source file suppresses a lint rule instead of fixing the code."
+    group = LifecycleBasePlugin.VERIFICATION_GROUP
+    val sources = fileTree("src") { include("**/*.kt") }
+    inputs.files(sources).withPropertyName("sources")
+    doLast {
+        val suppression = Regex("@.*suppress(.*)")
+        val offenders = sources.filter { file -> file.readLines().any { suppression.containsMatchIn(it.lowercase()) } }
+        if (!offenders.isEmpty) {
+            throw GradleException("Lint suppressions found in: ${offenders.files.joinToString()}")
+        }
+    }
+}
+
+tasks.check {
+    dependsOn(systemTest, detectSuppressions)
 }
 
 tasks.jar {
@@ -154,17 +145,10 @@ tasks.jar {
         )
     }
 
-    from(sourceSets.main.get().output)
-
     dependsOn(configurations.compileClasspath)
     from({
         configurations.compileClasspath.get()
             .filter { it.name.endsWith("jar") }
             .map { zipTree(it) }
     })
-}
-
-// Configure the main class for the application plugin
-application {
-    mainClass.set("saardives.MainKt")
 }

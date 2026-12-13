@@ -2,6 +2,31 @@
 
 Newest first.
 
+## 2026-12-13: Run detekt without type resolution
+
+**Decision:** The build runs the plain `detekt` task over all source sets. Its own Kotlin compiler stays on the
+version detekt was built with, and its JVM target is fixed at 17. On JDK 25 and newer the task is skipped: detekt
+1.23 predates JDK 25, and on Temurin 25 its compiler fails to start because it cannot parse the version string
+`25.0.5.1`. CI lints on JDK 17 and 21.
+
+**Reason:** detekt 1.23.8 is the latest stable release and is built on Kotlin 2.0. With type resolution it cannot
+read the metadata of the Kotlin 2.5 standard library and reports false positives (for example, every line after
+`?: return` as unreachable). The style, complexity, naming and formatting rules work without type resolution.
+
+**Rejected alternatives:** detekt 2.0, which supports Kotlin 2 but is still an alpha; staying on Kotlin 2.0 only
+for the linter; dropping detekt.
+
+## 2026-12-13: Compile for Java 17 on any newer JDK
+
+**Decision:** Kotlin compiles with `jvmTarget` 17 and `-Xjdk-release=17` using the JDK that runs Gradle, instead of
+a Gradle toolchain fixed to JDK 17. Gradle 9.9.4 and Kotlin 2.5.0 support JDK 17 to 25.
+
+**Reason:** Anyone with JDK 17 or newer can build without installing a second JDK, and the tests run on the JDK
+that runs the build, so a CI matrix over JDK 17, 21 and 25 really tests all three.
+
+**Rejected alternatives:** A toolchain fixed to JDK 17, which needs that exact JDK (or an automatic download) and
+runs every test on 17 whatever the CI matrix says.
+
 ## 2026-12-13: Run the system tests with an in-repo JUnit harness
 
 **Decision:** The 72 end-to-end tests extend a small `SystemTest` base class in `src/systemtest`. Each test starts
