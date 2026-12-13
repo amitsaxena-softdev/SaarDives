@@ -2,6 +2,33 @@
 
 Newest first.
 
+## 2026-12-13: Refueling ships refill when they cannot fill the closest ship
+
+**Decision:** A refueling ship heads for the closest ship of its corporation that has less than half of its fuel
+left. If its remaining refueling capacity cannot fill that ship, it first refills its capacity at the closest
+refueling station.
+
+**Reason:** That is what `Ship.canRefuelShip` was written to do. A filter in the movement code only ever offered it
+ships it could fill, so the refill never happened: a refueling ship that ran low stayed idle for the rest of the
+simulation. Removing that one condition brings the existing refill path to life.
+
+**Rejected alternatives:** Serving the ships it can still fill first and refilling only when it can fill none of
+them. That needs a second rule next to `canRefuelShip`, whose refill branch would stay unreachable.
+
+## 2026-12-13: Ships that pirates sank
+
+**Decision:** If pirates have sunk a task's ship by the tick the task starts, the task is dropped without a log
+line. If they sink a task's reward ship before the task is finished, nobody gets the reward and no reward line is
+logged. A pirate attack on a ship that an earlier attack sank is logged like any other event but changes nothing.
+
+**Reason:** In all three cases the simulation crashed. The log has no line for a dropped task or a lost reward, and
+the simulation already drops a task without a line when its destination is out of reach. Every event is logged
+when its tick comes, as a storm is even when it moves no garbage.
+
+**Rejected alternatives:** A new log line, which would change the log format that the tests check; giving the
+reward to another ship; leaving a second attack out of the log; rejecting such scenarios in the parser, which would
+refuse inputs that are valid.
+
 ## 2026-12-13: Run detekt without type resolution
 
 **Decision:** The build runs the plain `detekt` task over all source sets. Its own Kotlin compiler stays on the
@@ -29,7 +56,7 @@ runs every test on 17 whatever the CI matrix says.
 
 ## 2026-12-13: Run the system tests with an in-repo JUnit harness
 
-**Decision:** The 72 end-to-end tests extend a small `SystemTest` base class in `src/systemtest`. Each test starts
+**Decision:** The end-to-end tests extend a small `SystemTest` base class in `src/systemtest`. Each test starts
 the simulator's command line in its own JVM, reads standard output and compares it line by line. The tests run in
 parallel as the Gradle task `systemTest`, which `check` and `build` depend on.
 

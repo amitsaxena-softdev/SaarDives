@@ -76,9 +76,10 @@ class MovementHandler(
         val isDamaged = ship.behaviour == Behaviour.DAMAGED || ship.isDamaged
         val goingToPurchase = ship.behaviour == Behaviour.PURCHASING
         val busyInRefueling = ship.refuelingShip != null || ship.refueledBy != null
+        // A ship low on fuel waits for an idle refueling ship of its own corporation on its tile.
         val otherRefuelingShips = oceanMap.getShipsOnTile(oceanMap.getShipTile(ship)).any {
             it.id != ship.id && it.type == ShipType.REFUELING &&
-                it.refuelingShip == null
+                it.refuelingShip == null && it.corporation.id == ship.corporation.id
         } && ship.fuel < Constants.HALF * ship.maxFuel
 
         // In case of emergency, the purchasing decision of coordinating ship gets cancelled
@@ -463,10 +464,11 @@ class MovementHandler(
     }
 
     /**
-     * Gives the default path of the refueling ship.
-     * In case no ship with < 50% fuel, it'll return just an empty list
+     * Gives the default path of the refueling ship: to the closest ship of its corporation with less than half of
+     * its fuel left. If the refueling ship cannot fill that ship, it goes to refill its own refueling capacity
+     * instead and the path is empty. The path is also empty if no ship needs fuel.
      * @param ship The Refueling Ship
-     * @return Unit
+     * @return the path, or an empty list
      * */
     private fun getRefuelingPathDefault(ship: Ship): List<Tile> {
         val shipTile = oceanMap.getShipTile(ship)
@@ -474,7 +476,6 @@ class MovementHandler(
             it.fuel < Constants.HALF * it.maxFuel &&
                 it.id != ship.id && !it.refuelingFromStation &&
                 it.refueledBy == null &&
-                ship.refuelFuel >= it.maxFuel &&
                 !it.isDamaged
         }
 

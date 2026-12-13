@@ -24,6 +24,7 @@ Audience: engineers and recruiters looking at the owner's portfolio. The README 
 - `src/test/`: unit tests, and in `src/test/resources` the input files that unit and system tests share.
 - `src/systemtest/`: end-to-end tests. `SystemTest.kt` is the harness: each test runs the
   simulator's command line in a separate JVM (`Simulator.kt`) and checks the log line by line.
+  `regression/` holds the tests for fixed bugs.
 - `config/detekt/detekt.yml`: lint rules.
 - `docs/DECISIONS.md`: decision log.
 
@@ -42,4 +43,5 @@ Audience: engineers and recruiters looking at the owner's portfolio. The README 
 - The log format is the contract: system tests compare the output line by line, so any change to a log message
   needs matching test changes.
 - Names, packages and comments are project-specific; the project's background is described only in the README.
-- Every bug fix comes with a regression test.
+- Every bug fix comes with a regression test that fails without the fix, usually a system test in
+  `regression/` with its scenario in `src/test/resources`.
