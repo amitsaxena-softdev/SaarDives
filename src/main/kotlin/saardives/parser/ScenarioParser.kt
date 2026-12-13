@@ -1,11 +1,4 @@
 package saardives.parser
-import com.github.erosb.jsonsKema.FormatValidationPolicy
-import com.github.erosb.jsonsKema.JsonParser
-import com.github.erosb.jsonsKema.JsonValue
-import com.github.erosb.jsonsKema.SchemaLoader
-import com.github.erosb.jsonsKema.ValidationFailure
-import com.github.erosb.jsonsKema.Validator
-import com.github.erosb.jsonsKema.ValidatorConfig
 import org.json.JSONArray
 import org.json.JSONObject
 import saardives.Constants
@@ -45,14 +38,7 @@ class ScenarioParser(private val simulationData: SimulationData) {
      * Parse the JSON file for the scenario data.
      */
     fun parse(jsonString: String): Result<Unit> {
-        val schema = SchemaLoader.forURL("classpath://schema/scenario.schema").load()
-        val validator = Validator.create(schema, ValidatorConfig(FormatValidationPolicy.ALWAYS))
-
-        val jsonInstance: JsonValue = JsonParser(jsonString).parse()
-        val failure: ValidationFailure? = validator.validate(jsonInstance)
-        if (failure != null) {
-            return Result.failure(ParserException(failure.message))
-        }
+        validateAgainstSchema("scenario.schema", jsonString).onFailure { return Result.failure(it) }
 
         val json = JSONObject(jsonString)
         val events = json.getJSONArray(JsonKeys.EVENTS)
