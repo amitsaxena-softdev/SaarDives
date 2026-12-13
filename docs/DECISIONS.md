@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 2026-12-13: Refueling ships refill when they cannot fill the closest ship
+
+**Decision:** A refueling ship heads for the closest ship of its corporation that has less than half of its fuel
+left. If its remaining refueling capacity cannot fill that ship, it first refills its capacity at the closest
+refueling station.
+
+**Reason:** That is what `Ship.canRefuelShip` was written to do. A filter in the movement code only ever offered it
+ships it could fill, so the refill never happened: a refueling ship that ran low stayed idle for the rest of the
+simulation. Removing that one condition brings the existing refill path to life.
+
+**Rejected alternatives:** Serving the ships it can still fill first and refilling only when it can fill none of
+them. That needs a second rule next to `canRefuelShip`, whose refill branch would stay unreachable.
+
 ## 2026-12-13: Ships that pirates sank
 
 **Decision:** If pirates have sunk a task's ship by the tick the task starts, the task is dropped without a log

@@ -463,10 +463,11 @@ class MovementHandler(
     }
 
     /**
-     * Gives the default path of the refueling ship.
-     * In case no ship with < 50% fuel, it'll return just an empty list
+     * Gives the default path of the refueling ship: to the closest ship of its corporation with less than half of
+     * its fuel left. If the refueling ship cannot fill that ship, it goes to refill its own refueling capacity
+     * instead and the path is empty. The path is also empty if no ship needs fuel.
      * @param ship The Refueling Ship
-     * @return Unit
+     * @return the path, or an empty list
      * */
     private fun getRefuelingPathDefault(ship: Ship): List<Tile> {
         val shipTile = oceanMap.getShipTile(ship)
@@ -474,7 +475,6 @@ class MovementHandler(
             it.fuel < Constants.HALF * it.maxFuel &&
                 it.id != ship.id && !it.refuelingFromStation &&
                 it.refueledBy == null &&
-                ship.refuelFuel >= it.maxFuel &&
                 !it.isDamaged
         }
 
