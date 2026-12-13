@@ -31,23 +31,6 @@ tasks.wrapper {
 
 repositories {
     mavenCentral()
-    exclusiveContent {
-        forRepository {
-            maven {
-                setUrl("https://sopra.se.cs.uni-saarland.de:51623/resources/jars")
-                credentials {
-                    username = "resources"
-                    password = "[O0zRfLh9x?6}X)]Ww[LaC-{g2Sobs+A"
-                }
-                metadataSources {
-                    artifact()
-                }
-            }
-        }
-        filter {
-            includeGroup("selab.systemtest")
-        }
-    }
 }
 
 dependencies {
@@ -75,9 +58,7 @@ dependencies {
     testImplementation("org.mockito.kotlin:mockito-kotlin:5.4.0")
 
     // System Tests
-    "systemtestImplementation"("selab.systemtest:systemtest-api:0.5.6") { isChanging = true }
-    "systemtestImplementation"("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
-    "systemtestImplementation"("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3")
+    "systemtestImplementation"(kotlin("test-junit5"))
 }
 
 tasks.register("detectSuppressions") {
@@ -120,6 +101,38 @@ tasks.jacocoTestReport {
     dependsOn(tasks.test)
 }
 
+val systemTest by tasks.registering(Test::class) {
+    description = "Runs the simulator's command line on example input and checks the log line by line."
+    group = LifecycleBasePlugin.VERIFICATION_GROUP
+    testClassesDirs = sourceSets["systemtest"].output.classesDirs
+    classpath = sourceSets["systemtest"].runtimeClasspath
+    useJUnitPlatform()
+    shouldRunAfter(tasks.test)
+
+    // Each test starts the simulator in its own JVM, so it needs the simulator's classpath and main class.
+    val simulatorClasspath = sourceSets.main.get().runtimeClasspath
+    val simulatorMainClass = application.mainClass
+    inputs.files(simulatorClasspath).withPropertyName("simulatorClasspath").withNormalizer(ClasspathNormalizer::class)
+    jvmArgumentProviders.add(
+        CommandLineArgumentProvider {
+            listOf(
+                "-Dsimulator.classpath=${simulatorClasspath.asPath}",
+                "-Dsimulator.mainClass=${simulatorMainClass.get()}",
+            )
+        }
+    )
+    systemProperty("junit.jupiter.execution.parallel.enabled", "true")
+    systemProperty("junit.jupiter.execution.parallel.mode.default", "concurrent")
+    testLogging {
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+}
+
+tasks.check {
+    dependsOn(systemTest)
+}
+
 kotlin {
     jvmToolchain(17)
 }
@@ -153,7 +166,6 @@ tasks.jar {
     }
 
     from(sourceSets.main.get().output)
-    from(sourceSets.named("systemtest").get().output)
 
     dependsOn(configurations.compileClasspath)
     from({
@@ -161,45 +173,9 @@ tasks.jar {
             .filter { it.name.endsWith("jar") }
             .map { zipTree(it) }
     })
-    dependsOn(configurations.named("systemtestCompileClasspath"))
-    from({
-        configurations.named("systemtestCompileClasspath").get()
-            .filter { it.name.endsWith("jar") }
-            .map { zipTree(it) }
-    })
-
-    doLast {
-        copy {
-            from(this@jar.archiveFile)
-            into("$projectDir/libs/")
-        }
-    }
 }
 
-val serverExec = task<JavaExec>("serverExec") {
-    dependsOn(tasks.jar)
-    classpath(files("libs/selab.jar"))
-    mainClass.set("de.unisaarland.cs.se.selab.MainKt")
-    args = listOf("--map", properties["MAP"].toString(),
-        "--corporations", properties["CORPORATIONS"].toString(),
-        "--scenario", properties["SCENARIO"].toString(),
-        "--max_ticks", properties["MAX_TICKS"].toString(),
-        "--out", properties["OUT"].toString()
-    )
-}
 // Configure the main class for the application plugin
 application {
     mainClass.set("de.unisaarland.cs.se.selab.MainKt")
-}
-
-val systemtestExec = task<JavaExec>("systemtestExec") {
-    dependsOn(tasks.jar)
-    classpath(files("libs/selab.jar"))
-    mainClass.set("de.unisaarland.cs.se.selab.systemtest.MainKt")
-    args = listOf(
-        "--jar", "libs/selab.jar",
-        "--run", "system",
-        "--timeout", "10",
-//        "--debug", "1337"
-    )
 }

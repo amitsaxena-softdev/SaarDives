@@ -20,16 +20,17 @@ Audience: engineers and recruiters looking at the owner's portfolio. The README 
   `data/`, `event/`, `parser/`, `enums/`, `task/`.
 - `src/main/resources/schema/`: JSON Schemas for the input files.
 - `src/test/`: unit tests and their input files.
-- `src/systemtest/`: end-to-end tests that compare the simulation log line by line, and their input files.
+- `src/systemtest/`: end-to-end tests and their input files. `SystemTest.kt` is the harness: each test runs the
+  simulator's command line in a separate JVM (`Simulator.kt`) and checks the log line by line.
 - `config/detekt/detekt.yml`: lint rules.
 - `docs/DECISIONS.md`: decision log.
 
 ## Commands
 
-- Unit tests: `./gradlew test`
-- Lint: `./gradlew detektMain detektTest`
+- Everything (compile, unit and system tests, detekt, jar): `./gradlew build`
+- Unit tests: `./gradlew test`; system tests: `./gradlew systemTest`, one test: `--tests '*RefuelSimple3'`
+- Lint: `./gradlew detektMain detektTest detektSystemtest`
 - Run: `./gradlew run --args="--map <file> --corporations <file> --scenario <file> --max_ticks <n>"`
-- `./gradlew build` does not work yet: the system tests still depend on a test runner that is not public.
 
 ## Conventions
 

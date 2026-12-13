@@ -1,27 +1,20 @@
 package de.unisaarland.cs.se.selab.systemtest
 
-import de.unisaarland.cs.se.selab.systemtest.utils.SystemTestExtension
-
 /**
- * Example System test. Here we introduce the usage of the default SystemTest implementation
- * as well as the use of the utility methods. See utility method documentation for more details.
+ * Runs one tick on the small example input and checks every line of the log.
  */
-class SimpleTest : SystemTestExtension() {
-    // short description of the test
+class SimpleTest : SystemTest() {
     override val description = "Simple Test for parsing"
 
-    // name of the test
     override val name = "Simple Test"
 
-    // path to the map, corporations and scenario files, relative from 'resources' folder
     override val map = "mapFiles/smallMap.json"
     override val corporations = "corporationFiles/corporations.json"
     override val scenario = "scenarioFiles/scenario.json"
 
-    // max ticks parameter for the test execution
     override val maxTicks = 1
 
-    override suspend fun run() {
+    override fun run() {
         val filenames = listOf(map, corporations, scenario)
 
         filenames.forEach {
@@ -48,7 +41,7 @@ class SimpleTest : SystemTestExtension() {
         assertEnd()
     }
 
-    private suspend fun manageCorpActions(id: Int) {
+    private fun manageCorpActions(id: Int) {
         assertNextLine("Corporation Action: Corporation $id is starting to move its ships.")
         if (id == 0) {
             assertNextLine("Ship Movement: Ship 0 moved with speed 25 to tile 4.")

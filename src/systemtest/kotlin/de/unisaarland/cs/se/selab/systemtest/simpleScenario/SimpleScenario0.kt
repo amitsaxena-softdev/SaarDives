@@ -1,26 +1,22 @@
 package de.unisaarland.cs.se.selab.systemtest.simpleScenario
 
-import de.unisaarland.cs.se.selab.systemtest.utils.SystemTestExtension
+import de.unisaarland.cs.se.selab.systemtest.SystemTest
 
 /**
  * Simple Scenario Test
  */
-class SimpleScenario0 : SystemTestExtension() {
-    // short description of the test
+class SimpleScenario0 : SystemTest() {
     override val description = "Simple Scenario Test till tick 0"
 
-    // name of the test
     override val name = "Simple Test 0"
 
-    // path to the map, corporations and scenario files, relative from 'resources' folder
     override val map = "mapFiles/worldMap.json"
     override val corporations = "corporationFiles/smallCorp.json"
     override val scenario = "scenarioFiles/simpleScenario.json"
 
-    // max ticks parameter for the test execution
     override val maxTicks = 1
 
-    override suspend fun run() {
+    override fun run() {
         val filenames = listOf(map, corporations, scenario)
 
         filenames.forEach {
@@ -45,7 +41,7 @@ class SimpleScenario0 : SystemTestExtension() {
         assertEnd()
     }
 
-    private suspend fun manageCorpActions(tick: Int) {
+    private fun manageCorpActions(tick: Int) {
         assertNextLine("Corporation Action: Corporation 0 is starting to move its ships.")
         moveShips(tick)
         assertNextLine("Corporation Action: Corporation 0 is starting to collect garbage.")
@@ -55,7 +51,7 @@ class SimpleScenario0 : SystemTestExtension() {
         assertNextLine("Corporation Action: Corporation 0 finished its actions.")
     }
 
-    private suspend fun moveShips(tick: Int) {
+    private fun moveShips(tick: Int) {
         when (tick) {
             0 -> {
                 assertNextLine("Ship Movement: Ship 0 moved with speed 25 to tile 12.")
@@ -65,7 +61,7 @@ class SimpleScenario0 : SystemTestExtension() {
         }
     }
 
-    private suspend fun purchaseShip(tick: Int) {
+    private fun purchaseShip(tick: Int) {
         when (tick) {
             0 -> {
                 assertNextLine("Purchase: Ship 1 ordered a refueling ship with id 5 at harbor 1 for 1234 credits.")

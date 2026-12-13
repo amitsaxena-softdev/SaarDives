@@ -1,26 +1,22 @@
 package de.unisaarland.cs.se.selab.systemtest.scamTests
 
-import de.unisaarland.cs.se.selab.systemtest.utils.SystemTestExtension
+import de.unisaarland.cs.se.selab.systemtest.SystemTest
 
 /**
  * Scam Test
  */
-class ScamTest4 : SystemTestExtension() {
-    // short description of the test
+class ScamTest4 : SystemTest() {
     override val description = "Scam Test till tick 4"
 
-    // name of the test
     override val name = "Scam Test 4"
 
-    // path to the map, corporations and scenario files, relative from 'resources' folder
     override val map = "mapFiles/worldMap2.json"
     override val corporations = "corporationFiles/smallCorp4.json"
     override val scenario = "scenarioFiles/unload1.json"
 
-    // max ticks parameter for the test execution
     override val maxTicks = 5
 
-    override suspend fun run() {
+    override fun run() {
         val filenames = listOf(map, corporations, scenario)
 
         filenames.forEach {
@@ -47,7 +43,7 @@ class ScamTest4 : SystemTestExtension() {
         assertEnd()
     }
 
-    private suspend fun manageCorpActions(tick: Int) {
+    private fun manageCorpActions(tick: Int) {
         assertNextLine("Corporation Action: Corporation 0 is starting to move its ships.")
         moveShips(tick)
         assertNextLine("Corporation Action: Corporation 0 is starting to collect garbage.")
@@ -59,7 +55,7 @@ class ScamTest4 : SystemTestExtension() {
         assertNextLine("Corporation Action: Corporation 0 finished its actions.")
     }
 
-    private suspend fun moveShips(tick: Int) {
+    private fun moveShips(tick: Int) {
         when (tick) {
             0 -> {
                 assertNextLine("Ship Movement: Ship 0 moved with speed 25 to tile 12.")
