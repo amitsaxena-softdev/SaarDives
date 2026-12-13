@@ -14,7 +14,7 @@ data class SimulationResult(val output: List<String>, val errors: String, val ex
  * Runs the simulator's command line in a separate JVM, so every test starts from a fresh process.
  *
  * The build passes the simulator's classpath and main class as the system properties `simulator.classpath` and
- * `simulator.mainClass`.
+ * `simulator.mainClass`, and may pass one extra JVM option, such as a coverage agent, as `simulator.jvmArg`.
  */
 object Simulator {
     private const val TIMEOUT_SECONDS = 60L
@@ -22,6 +22,7 @@ object Simulator {
     private val javaExecutable = Path.of(System.getProperty("java.home"), "bin", "java").toString()
     private val classpath = requiredProperty("simulator.classpath")
     private val mainClass = requiredProperty("simulator.mainClass")
+    private val jvmOptions = listOfNotNull(System.getProperty("simulator.jvmArg")?.takeIf { it.isNotBlank() })
 
     /** Runs the simulator on the given input files, relative to `src/test/resources`, for [maxTicks] ticks. */
     fun run(map: String, corporations: String, scenario: String, maxTicks: Int): SimulationResult =
@@ -39,7 +40,8 @@ object Simulator {
         val output = Files.createTempFile("simulation-", ".log")
         val errors = Files.createTempFile("simulation-", ".err")
         try {
-            val process = ProcessBuilder(listOf(javaExecutable, "-cp", classpath, mainClass) + arguments)
+            val command = listOf(javaExecutable) + jvmOptions + listOf("-cp", classpath, mainClass) + arguments
+            val process = ProcessBuilder(command)
                 .redirectOutput(output.toFile()).redirectError(errors.toFile()).start()
             if (!process.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
                 process.destroyForcibly()

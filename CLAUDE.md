@@ -26,11 +26,14 @@ Audience: engineers and recruiters looking at the owner's portfolio. The README 
   simulator's command line in a separate JVM (`Simulator.kt`) and checks the log line by line.
   `regression/` holds the tests for fixed bugs.
 - `config/detekt/detekt.yml`: lint rules.
+- `.github/workflows/ci.yml`: CI runs `./gradlew build` on Temurin 17, 21 and 25 for every push to `main` and every
+  pull request; the JDK 17 job adds a coverage summary to the run and uploads the coverage report.
 - `docs/DECISIONS.md`: decision log.
 
 ## Commands
 
-- Everything (compile, unit and system tests, detekt, jar): `./gradlew build`
+- Everything (compile, unit and system tests, detekt, jar, coverage report): `./gradlew build`. The JaCoCo report
+  in `build/reports/jacoco/test` counts both kinds of tests: the system tests hand the agent to the simulator JVMs.
 - Unit tests: `./gradlew test`; system tests: `./gradlew systemTest`, one test: `--tests '*RefuelSimple3'`
 - Lint: `./gradlew detekt` (all source sets; skipped on JDK 25 and newer, where detekt 1.23 cannot start). Do not
   use `detektMain` and friends: their type resolution reports false positives on Kotlin 2.5.
