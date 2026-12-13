@@ -2,6 +2,21 @@
 
 Newest first.
 
+## 2026-12-13: Releases are built from version tags
+
+**Decision:** Pushing a tag `v<version>` starts `release.yml`. It fails unless the tag matches `version` in
+`gradle.properties`, runs the full build on JDK 17, and publishes a GitHub release with the jar, a SHA-256
+checksum and notes that GitHub generates from the merged pull requests. The job has no dependency cache, and only
+it may write to the repository.
+
+**Reason:** A tag names exactly one commit, so the jar comes from code that CI also built, and the version inside
+the jar matches the release name. Without a cache, a release depends only on the tagged commit and the published
+libraries.
+
+**Rejected alternatives:** Building the jar locally and uploading it by hand, which nothing ties to a commit; a
+release for every push to `main`, which publishes versions nobody chose; reading the version from the tag and
+passing it to Gradle, which leaves `gradle.properties` out of date.
+
 ## 2026-12-13: One runnable jar that carries its libraries and their licences
 
 **Decision:** `./gradlew jar` builds a single jar with the run-time libraries unpacked into it, and

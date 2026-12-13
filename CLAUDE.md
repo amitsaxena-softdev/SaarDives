@@ -29,6 +29,8 @@ Audience: engineers and recruiters looking at the owner's portfolio. The README 
 - `config/detekt/detekt.yml`: lint rules.
 - `.github/workflows/ci.yml`: CI runs `./gradlew build` on Temurin 17, 21 and 25 for every push to `main` and every
   pull request; the JDK 17 job adds a coverage summary to the run and uploads the coverage report.
+- `.github/workflows/release.yml`: for a pushed tag `v<version>`, checks that it matches `version` in
+  `gradle.properties`, builds on JDK 17 and publishes a GitHub release with the jar and its SHA-256 checksum.
 - `docs/DECISIONS.md`: decision log.
 
 ## Commands
@@ -42,6 +44,8 @@ Audience: engineers and recruiters looking at the owner's portfolio. The README 
   `--out <file>` to write the log to a file, or run with `--help` for the options.
 - Jar: `./gradlew jar` builds `build/libs/saardives-<version>.jar`, which runs with `java -jar` and contains the
   libraries and, in `META-INF`, `THIRD-PARTY-NOTICES.txt`.
+- Release: set `version` in `gradle.properties`, merge to `main`, then push the tag:
+  `git tag v<version> && git push origin v<version>`. The release workflow does the rest.
 - Rewrite the example's log after an intended log change:
   ```
   ./gradlew run -q --args="--map examples/map.json --corporations examples/corporations.json --scenario examples/scenario.json --max_ticks 25" > examples/output.log
