@@ -48,12 +48,4 @@ object Constants {
     const val MAX_TYPHOON_STRENGTH = 4
     const val MIN_STATIONS = 0
     const val MAX_STATIONS = 2
-
-    const val HALF = 0.5
-    var MAX_SHIP_ID = 0
-    const val ONE = 1
-    const val TWO = 2
-    const val THREE = 3
-    const val FOUR = 4
-    const val FORTY = 40
 }

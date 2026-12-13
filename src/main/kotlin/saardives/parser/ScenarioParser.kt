@@ -203,12 +203,14 @@ class ScenarioParser(private val simulationData: SimulationData) {
     ): Result<Unit> {
         if (!simulationData.rewards.containsKey(rewardID)) {
             return Result.failure(
-                ParserException("Task ID $taskID specified reward ID $rewardShipID, which does not exist")
+                ParserException("Task ID $taskID specified reward ID $rewardID, which does not exist")
             )
         } else if (!simulationData.ships.containsKey(shipID)) {
             return Result.failure(ParserException("Task ID $taskID specified ship ID $shipID, which does not exist"))
         } else if (!simulationData.ships.containsKey(rewardShipID)) {
-            return Result.failure(ParserException("Task ID $taskID specified ship ID $shipID, which does not exist"))
+            return Result.failure(
+                ParserException("Task ID $taskID specified reward ship ID $rewardShipID, which does not exist")
+            )
         } else if (!simulationData.tiles.containsKey(targetTileID) ||
             simulationData.tiles.getValue(targetTileID).type == TileType.LAND
         ) {

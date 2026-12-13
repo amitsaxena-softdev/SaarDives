@@ -1,6 +1,5 @@
 package saardives.control
 
-import saardives.Constants
 import saardives.data.Garbage
 import saardives.data.OceanMap
 import saardives.data.Ship
@@ -96,31 +95,6 @@ class PathFinder(private val oceanMap: OceanMap) {
         // and the tile id if it is.
 
         val context = Context { tile -> tile.takeIf { it in goalTiles }?.harborID }
-        val goalTile = findNearestGoalTile(start, context)
-        return reconstructPath(goalTile, context)
-    }
-
-    /**
-     * Returns the shortest path to the closest Station tile in the goal tiles set or an empty list if no path exists.
-     * In case there are multiple closest goal tile candidates, the one with the lower tile id is chosen.
-     *
-     * @param start The tile from which to start the path finding.
-     * @param goalTiles The set of tiles that should be considered as goal tile candidates.
-     */
-    fun getShortestPathToTileShip(start: Tile, goalTiles: Set<Tile>, corpID: Int): List<Tile> {
-        // The selector function will return null if the tile is not in goal tiles
-        // and the tile id if it is.
-
-        val context = Context { tile ->
-            var n: Int? = null
-            if (tile in goalTiles) {
-                val shipsOnTileIDs = oceanMap.getShipsOnTile(tile).filter {
-                    it.fuel < Constants.HALF * it.maxFuel && it.corporation.id == corpID
-                }.map { it.id }
-                n = shipsOnTileIDs.min()
-            }
-            n
-        }
         val goalTile = findNearestGoalTile(start, context)
         return reconstructPath(goalTile, context)
     }

@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 2026-12-13: Run state belongs to the simulation
+
+**Decision:** The garbage statistics live in a `Statistics` object and the counter for new ship IDs in
+`ShipHandler`; each `Simulation` creates its own. `Logger` keeps only its output stream and formats the lines.
+
+**Reason:** Both were global. A second simulation in the same JVM, such as the next unit test, started with the
+totals of the first and printed wrong statistics. The command line runs one simulation per process, so only tests
+and other in-process callers were affected.
+
+**Rejected alternatives:** Resetting the globals when a simulation starts, which keeps the hidden coupling and
+breaks as soon as two simulations overlap; making `Logger` an instance passed to every handler, a large change for
+no gain while one run writes to one stream.
+
 ## 2026-12-13: CI caches Gradle with setup-java
 
 **Decision:** The CI workflow sets up Temurin with `actions/setup-java` and uses its built-in Gradle cache. It does

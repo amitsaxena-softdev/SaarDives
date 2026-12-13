@@ -1,20 +1,22 @@
 package saardives.control
 
 import saardives.Logger
+import saardives.data.Statistics
 import saardives.enums.TileType
 import saardives.parser.SimulationData
 
 /**
- * The Simulation class
+ * One simulation of the parsed input for [maxTicks] ticks. Create it, then call [run] once.
  */
 class Simulation(
-    val simulationData: SimulationData,
+    private val simulationData: SimulationData,
     private val maxTicks: Int
 ) {
     private val oceanMap =
         simulationData.oceanMap ?: throw IllegalArgumentException("Map wasn't present after parsing.")
 
     private val corporations = simulationData.corporations.values.sortedBy { it.id }
+    private val statistics = Statistics(simulationData.corporations.keys)
 
     private val visibilityHandler = VisibilityHandler(oceanMap, corporations)
     private val pathFinder = PathFinder(oceanMap)
@@ -22,20 +24,18 @@ class Simulation(
     private val taskHandler = TaskHandler(simulationData, oceanMap, pathFinder)
     private val driftHandler = DriftHandler(oceanMap)
     private val movementHandler = MovementHandler(pathFinder, oceanMap, visibilityHandler)
-    private val shipHandler = ShipHandler(oceanMap, visibilityHandler, corporations)
-
-    init {
-
-        oceanMap.tiles.values.removeIf { it.type == TileType.LAND }
-        Logger.initializeCorpGarbage(simulationData.corporations.keys.toList())
-        Logger.logSimStart()
-        run()
-    }
+    private val shipHandler = ShipHandler(oceanMap, visibilityHandler, corporations, statistics)
+    private var hasRun = false
 
     /**
-     * run the simulation
+     * Simulates every tick and logs each action, then the statistics.
      */
-    private fun run() {
+    fun run() {
+        check(!hasRun) { "A simulation can only run once." }
+        hasRun = true
+
+        oceanMap.tiles.values.removeIf { it.type == TileType.LAND }
+        Logger.logSimStart()
         for (currentTick in 0 until maxTicks) {
             Logger.logTickStart(currentTick)
 
@@ -63,6 +63,6 @@ class Simulation(
             taskHandler.updateTasks(currentTick)
         }
         Logger.logSimEnd()
-        Logger.logStatistics(oceanMap.garbageToTile.keys.sumOf { it.amount })
+        Logger.logStatistics(statistics, oceanMap.garbageToTile.keys.sumOf { it.amount })
     }
 }

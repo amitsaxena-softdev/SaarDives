@@ -38,6 +38,6 @@ class EventDisruption {
         val ship3 = corporation?.ships?.get(2)
         assertNotNull(ship3)
 
-        Simulation(simulationData, 15)
+        Simulation(simulationData, 15).run()
     }
 }

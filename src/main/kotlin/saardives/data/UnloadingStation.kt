@@ -6,5 +6,5 @@ import saardives.enums.GarbageType
  * */
 class UnloadingStation(
     val unloadReturn: Int,
-    val garbagesType: List<GarbageType>
+    val garbageTypes: List<GarbageType>
 ) : Station()

@@ -80,7 +80,7 @@ class MovementHandler(
         val otherRefuelingShips = oceanMap.getShipsOnTile(oceanMap.getShipTile(ship)).any {
             it.id != ship.id && it.type == ShipType.REFUELING &&
                 it.refuelingShip == null && it.corporation.id == ship.corporation.id
-        } && ship.fuel < Constants.HALF * ship.maxFuel
+        } && ship.isLowOnFuel
 
         // In case of emergency, the purchasing decision of coordinating ship gets cancelled
         if (onRestriction || needsToUnload) {
@@ -132,7 +132,6 @@ class MovementHandler(
     private fun move2(ship: Ship, hasTask: Boolean, needsToUnload: Boolean, goingToPurchase: Boolean) {
         when {
             hasTask -> {
-                // ship.corporation.decidedToPurchase = false // Purchase Decision cancelled
                 ship.refuelingFromStation = false
                 moveToTask(ship)
             }
@@ -226,8 +225,7 @@ class MovementHandler(
     private fun refuelingShipBehavior(ship: Ship) {
         if (ship.targetedShip == null) {
             val otherShip = ship.corporation.ships.filter {
-                it.id != ship.id && it.fuel < Constants.HALF * it.maxFuel &&
-                    !it.isDamaged
+                it.id != ship.id && it.isLowOnFuel && !it.isDamaged
             }.minByOrNull { it.id }
             if (otherShip != null) {
                 ship.targetedShip = otherShip
@@ -250,7 +248,7 @@ class MovementHandler(
                 targetedShip.refueledBy = ship
 
                 ship.refuelOtherStarted = true
-                ship.refuelWaitingTime = ship.refuelTim
+                ship.refuelWaitingTime = ship.refuelTime
             }
         }
     }
@@ -280,7 +278,6 @@ class MovementHandler(
         // Ship won't move if there's a refueling ship on the same tile that can refuel it
         if (shipsTile.isNotEmpty()) {
             ship.velocity = 0
-            // task = null
             return
         }
 
@@ -328,7 +325,6 @@ class MovementHandler(
         // Now getting all the tiles from those harbors
         val refuelTiles = refuelHarbors.map { oceanMap.getTileByID(it.location).getOrNull() ?: return }.toSet()
         val path = pathFinder.getShortestPathToTileStation(shipTile, refuelTiles)
-        // ship.corporation.harbors not needed
         moveAlongPath(ship, path)
     }
 
@@ -346,14 +342,14 @@ class MovementHandler(
                 it.corporations.contains(ship.corporation.id)
         }
 
-        val allowedGarbages = unloadHarbors.map { it.unloadingStation?.garbagesType ?: return }.flatten().toSet()
+        val allowedGarbageTypes = unloadHarbors.map { it.unloadingStation?.garbageTypes ?: return }.flatten().toSet()
 
         // Getting the garbage type to be unloaded first
-        val garbagesToUnload = ship.garbageCapacity.filter { it.value == 0 }
+        val fullGarbageTypes = ship.garbageCapacity.filter { it.value == 0 }
         var firstGarbageType: GarbageType = GarbageType.PLASTIC
         for (garbageType in GarbageType.entries) {
-            if (garbageType in garbagesToUnload.keys &&
-                garbageType in allowedGarbages
+            if (garbageType in fullGarbageTypes.keys &&
+                garbageType in allowedGarbageTypes
             ) {
                 firstGarbageType = garbageType
                 break
@@ -361,7 +357,7 @@ class MovementHandler(
         }
 
         val priorityHarbors = unloadHarbors.filter {
-            it.unloadingStation?.garbagesType?.contains(firstGarbageType) ?: return
+            it.unloadingStation?.garbageTypes?.contains(firstGarbageType) ?: return
         }
 
         // Now getting all the tiles from those harbors
@@ -473,27 +469,15 @@ class MovementHandler(
     private fun getRefuelingPathDefault(ship: Ship): List<Tile> {
         val shipTile = oceanMap.getShipTile(ship)
         val otherShips = ship.corporation.ships.filter {
-            it.fuel < Constants.HALF * it.maxFuel &&
+            it.isLowOnFuel &&
                 it.id != ship.id && !it.refuelingFromStation &&
                 it.refueledBy == null &&
                 !it.isDamaged
         }
 
-        // val destTiles = otherShips.map { oceanMap.getShipTile(it) }.toSet()
-        //
-        val data = mutableMapOf<Tile, Collection<Ship>>()
-        for (otherShip in otherShips) {
-            val otherShipTile = oceanMap.getShipTile(otherShip)
-            if (data.contains(otherShipTile)) {
-                data[otherShipTile]?.plus(otherShip)
-            } else {
-                data[otherShipTile] = listOf(otherShip)
-            }
-        }
-
-        val path = pathFinder.getShortestPathToShip(shipTile, data)
-        // val path = pathFinder.getShortestPathToTileShip(shipTile, destTiles, ship.corporation.id)
-        // val path = pathFinder.getShortestPathToShip(shipTile, )
+        // Between equally close tiles the path finder picks the one whose first ship has the lowest ID.
+        val shipsByTile = otherShips.sortedBy { it.id }.groupBy { oceanMap.getShipTile(it) }
+        val path = pathFinder.getShortestPathToShip(shipTile, shipsByTile)
         val targetedTile = path.lastOrNull() ?: return emptyList()
         val targetedShip = oceanMap.getShipsOnTile(targetedTile).filter { it in otherShips }
             .minByOrNull { it.id } ?: return emptyList()

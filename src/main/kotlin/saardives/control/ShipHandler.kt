@@ -1,12 +1,12 @@
 package saardives.control
 
-import saardives.Constants
 import saardives.Logger
 import saardives.data.Corporation
 import saardives.data.Garbage
 import saardives.data.OceanMap
 import saardives.data.RefuelLogData
 import saardives.data.Ship
+import saardives.data.Statistics
 import saardives.enums.Behaviour
 import saardives.enums.GarbageType
 import saardives.enums.ShipType
@@ -19,8 +19,11 @@ import saardives.task.CooperationTask
 class ShipHandler(
     private val oceanMap: OceanMap,
     private val visibilityHandler: VisibilityHandler,
-    private val corporations: List<Corporation>
+    private val corporations: List<Corporation>,
+    private val statistics: Statistics,
 ) {
+    // A purchased ship gets the next ID after the highest one so far.
+    private var highestShipId = corporations.flatMap { it.ships }.maxOfOrNull { it.id } ?: 0
 
     /**
      * Handles the tracker attachment for the given corporation.
@@ -113,25 +116,18 @@ class ShipHandler(
         if (shipCapacity >= garbage.amount) {
             ship.garbageCapacity[garbage.type] = shipCapacity - garbage.amount
             oceanMap.removeGarbage(garbage)
-            Logger.logCollectGarbage(
-                ship.id,
-                garbage.amount,
-                garbage.id,
-                garbage.type,
-                ship.corporation.id
-            )
+            recordCollection(ship, garbage, garbage.amount)
         } else if (shipCapacity > 0) {
             ship.garbageCapacity[garbage.type] = 0
             garbage.amount -= shipCapacity
-            Logger.logCollectGarbage(
-                ship.id,
-                shipCapacity,
-                garbage.id,
-                garbage.type,
-                ship.corporation.id
-            )
+            recordCollection(ship, garbage, shipCapacity)
         }
         return true
+    }
+
+    private fun recordCollection(ship: Ship, garbage: Garbage, amount: Int) {
+        statistics.recordCollection(ship.corporation.id, garbage.type, amount)
+        Logger.logCollectGarbage(ship.id, amount, garbage.id, garbage.type)
     }
 
     /**
@@ -252,11 +248,9 @@ class ShipHandler(
         }
 
         if (ship.corporation.credits >= refuelingCost) {
-            // ship.decoupleShips() // Necessary?
             ship.refuelingFromStation = true
             ship.corporation.credits -= refuelingCost // Withdrawing the money from corporation
             val logRefuelCap = ship.refuelingOwnCap
-            // Logger.logRefuelingFromStationStarted(ship.id, shipTile.harborID ?: 0, true, refuelingCost, logRefuelCap)
             logShips[ship.id] = RefuelLogData(
                 ship.id,
                 shipTile.harborID ?: 0,
@@ -280,7 +274,6 @@ class ShipHandler(
                 null,
                 false
             )
-            // Logger.logRefuelingFromStationStarted(ship.id, shipTile.harborID ?: 0, false, null, false)
         }
         ship.velocity = 0
     }
@@ -303,7 +296,6 @@ class ShipHandler(
         ship.waitingAtHarbor = false
         val refuelingCost = ship.targetHarbor?.refuelingStation?.refuelCost ?: 0
 
-        // Logger.logRefuelingDone(ship.id, shipTile.harborID ?: 0)
         logShips[ship.id] = RefuelLogData(
             ship.id,
             shipTile.harborID ?: 0,
@@ -402,16 +394,15 @@ class ShipHandler(
      * Unload the given ship.
      */
     private fun unloadShip(ship: Ship) {
-        // val harborID = oceanMap.getShipTile(ship).harborID ?: 0 // Although we'll always get a harbor
         val harborID = ship.targetHarbor?.id ?: 0
         // Creating an ordered garbage type list
         val orderedGarbageType = listOf(GarbageType.PLASTIC, GarbageType.OIL, GarbageType.CHEMICALS)
-        // Checking for allowed garbages
-        val allowedGarbages = ship.targetHarbor?.unloadingStation?.garbagesType.orEmpty()
+        // Checking for allowed garbage types
+        val allowedGarbageTypes = ship.targetHarbor?.unloadingStation?.garbageTypes.orEmpty()
 
-        val allowedGarbagesInOrder = orderedGarbageType.filter { it in allowedGarbages }
+        val allowedGarbageTypesInOrder = orderedGarbageType.filter { it in allowedGarbageTypes }
 
-        for (garbageType in allowedGarbagesInOrder) {
+        for (garbageType in allowedGarbageTypesInOrder) {
             if (ship.garbageCapacity[garbageType] == 0) {
                 val garbageTypeCapacity = ship.maxGarbageCapacity.getValue(garbageType)
                 ship.garbageCapacity[garbageType] = garbageTypeCapacity
@@ -446,7 +437,7 @@ class ShipHandler(
 
         // Now logging
         val sortedLogShips = logShips.toSortedMap()
-        sortedLogShips.map {
+        sortedLogShips.forEach {
             val (harborId, repairCost) = it.value ?: Pair(null, null)
             if (harborId == null || repairCost == null) {
                 Logger.logRepair(it.key, null, null, false)
@@ -471,7 +462,6 @@ class ShipHandler(
 
         // If the corp afford the repair
         if (ship.corporation.credits >= repairCost) {
-            // Logger.logRepair(ship.id, harborID, repairCost, true)
             logShips[ship.id] = Pair(harborID, repairCost)
             ship.corporation.credits -= repairCost
             ship.decoupleShips() // In case this ship is about to refuel some ship
@@ -493,9 +483,9 @@ class ShipHandler(
             ship.maxVelocity = ship.originalMaxVel ?: 0
             ship.originalMaxVel = null
         }
-        if (ship.orginalAccel != null) {
-            ship.acceleration = ship.orginalAccel ?: 0
-            ship.orginalAccel = null
+        if (ship.originalAcceleration != null) {
+            ship.acceleration = ship.originalAcceleration ?: 0
+            ship.originalAcceleration = null
         }
         ship.isDamaged = false
     }
@@ -505,7 +495,6 @@ class ShipHandler(
         repairShip(ship)
         ship.velocity = 0
         logShips[ship.id] = null
-        // Logger.logRepair(ship.id, null, null, false)
         ship.behaviour = Behaviour.DEFAULT
     }
 
@@ -523,7 +512,7 @@ class ShipHandler(
         }
         // Taking the delivery of the ship
         if (corporation.ordered) {
-            recieveDeliveryShip(corporation)
+            receiveDeliveredShip(corporation)
         }
     }
 
@@ -536,8 +525,7 @@ class ShipHandler(
             // Saving the new ship props in the corporation
             ship.corporation.shipProp = ship.targetHarbor?.shipyardStation?.shipProp
             ship.corporation.shipDeliveryTime = ship.targetHarbor?.shipyardStation?.deliveryTime ?: 0
-            // ship.corporation.shipDeliveryTime-- // Counter started
-            ship.corporation.newShipID = ++Constants.MAX_SHIP_ID
+            ship.corporation.newShipID = ++highestShipId
             ship.corporation.ordered = true
             ship.corporation.buyingLocation = ship.targetHarbor?.location ?: 0
             Logger.logShipPurchase(ship.id, ship.corporation.newShipID, harborID, shipCost, 0, 0, true)
@@ -555,7 +543,7 @@ class ShipHandler(
      * @param corporation that has ordered the ship
      * @return Unit
      * */
-    private fun recieveDeliveryShip(corporation: Corporation) {
+    private fun receiveDeliveredShip(corporation: Corporation) {
         if (corporation.shipDeliveryTime > 0) { // Waiting
             corporation.shipDeliveryTime--
         } else {
@@ -578,7 +566,7 @@ class ShipHandler(
             if (newShip != null && buyingTile != null) {
                 newShip.refuelCap = shipProp.refuelingCap
                 newShip.refuelFuel = shipProp.refuelingCap
-                newShip.refuelTim = shipProp.refuelingTime
+                newShip.refuelTime = shipProp.refuelingTime
                 corporation.ships.add(newShip)
                 val tileID = corporation.buyingLocation // Should not be 0
                 Logger.logShipPurchase(0, newShip.id, 0, 0, corporation.id, tileID, false)

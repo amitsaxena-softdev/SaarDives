@@ -40,13 +40,13 @@ class NoFuelTime {
 
         simulationData.harbors[0]?.refuelingStation?.refuelTimes = 2
 
-        Simulation(simulationData, 15)
+        Simulation(simulationData, 15).run()
     }
 
     @Test
     fun testTryingAgain() {
         simulationData.corporations[0]?.credits = 1000
         simulationData.harbors[0]?.refuelingStation?.refuelTimes = 1
-        Simulation(simulationData, 15)
+        Simulation(simulationData, 15).run()
     }
 }
