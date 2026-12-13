@@ -1,6 +1,7 @@
 package saardives.control
 
 import saardives.Logger
+import saardives.data.Statistics
 import saardives.enums.TileType
 import saardives.parser.SimulationData
 
@@ -15,6 +16,7 @@ class Simulation(
         simulationData.oceanMap ?: throw IllegalArgumentException("Map wasn't present after parsing.")
 
     private val corporations = simulationData.corporations.values.sortedBy { it.id }
+    private val statistics = Statistics(simulationData.corporations.keys)
 
     private val visibilityHandler = VisibilityHandler(oceanMap, corporations)
     private val pathFinder = PathFinder(oceanMap)
@@ -22,12 +24,11 @@ class Simulation(
     private val taskHandler = TaskHandler(simulationData, oceanMap, pathFinder)
     private val driftHandler = DriftHandler(oceanMap)
     private val movementHandler = MovementHandler(pathFinder, oceanMap, visibilityHandler)
-    private val shipHandler = ShipHandler(oceanMap, visibilityHandler, corporations)
+    private val shipHandler = ShipHandler(oceanMap, visibilityHandler, corporations, statistics)
 
     init {
 
         oceanMap.tiles.values.removeIf { it.type == TileType.LAND }
-        Logger.initializeCorpGarbage(simulationData.corporations.keys.toList())
         Logger.logSimStart()
         run()
     }
@@ -63,6 +64,6 @@ class Simulation(
             taskHandler.updateTasks(currentTick)
         }
         Logger.logSimEnd()
-        Logger.logStatistics(oceanMap.garbageToTile.keys.sumOf { it.amount })
+        Logger.logStatistics(statistics, oceanMap.garbageToTile.keys.sumOf { it.amount })
     }
 }

@@ -10,7 +10,6 @@ import com.github.erosb.jsonsKema.ValidatorConfig
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
-import saardives.Constants
 import saardives.control.PathFinder
 import saardives.data.Corporation
 import saardives.data.Harbor
@@ -81,7 +80,6 @@ class CorporationParser(private val jsonString: String, private var simulationDa
                 oceanMap.addShip(ship, tile)
             }
             simulationData.ships.putAll(ships)
-            Constants.MAX_SHIP_ID = ships.keys.max()
 
             // sort ships
             sortShips()

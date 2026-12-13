@@ -50,7 +50,6 @@ object Constants {
     const val MAX_STATIONS = 2
 
     const val HALF = 0.5
-    var MAX_SHIP_ID = 0
     const val ONE = 1
     const val TWO = 2
     const val THREE = 3

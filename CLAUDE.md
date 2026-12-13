@@ -48,6 +48,8 @@ Audience: engineers and recruiters looking at the owner's portfolio. The README 
   needs matching test changes.
 - Exit codes: 0 after help or a simulation, 1 if an input file cannot be used, 2 if the command line is wrong.
   Errors go to standard error as `saardives: <message>`, never as a stack trace.
+- No global mutable state: whatever a run changes belongs to objects that its `Simulation` creates, such as
+  `Statistics`. `Logger` only holds where the log goes.
 - Names, packages and comments are project-specific; the project's background is described only in the README.
 - Every bug fix comes with a regression test that fails without the fix, usually a system test in
   `regression/` with its scenario in `src/test/resources`.

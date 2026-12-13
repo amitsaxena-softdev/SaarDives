@@ -1,5 +1,6 @@
 package saardives
 
+import saardives.data.Statistics
 import saardives.enums.GarbageType
 import saardives.enums.RewardType
 import saardives.enums.TaskType
@@ -9,11 +10,7 @@ import java.io.PrintWriter
  * The Logger object
  */
 object Logger {
-    private val collectedGarbage = mutableMapOf<Int, Int>()
     var printer = PrintWriter(System.out, true)
-    private var plastic = 0
-    private var oil = 0
-    private var chemical = 0
 
     /**
      * Set path to output file, if specified. This will change output mode to "FILE".
@@ -35,15 +32,6 @@ object Logger {
         }
         printer.println(outputLine)
         printer.flush()
-    }
-
-    /**
-     * Initialize the Map for every corporation with amount 0
-     */
-    fun initializeCorpGarbage(corpIds: List<Int>) {
-        for (corpId in corpIds) {
-            collectedGarbage[corpId] = 0
-        }
     }
 
     /**
@@ -103,13 +91,7 @@ object Logger {
     /**
      * Log how much garbage collected by a ship.
      */
-    fun logCollectGarbage(shipId: Int, amount: Int, garbageId: Int, garbageType: GarbageType, corporationId: Int) {
-        when (garbageType) {
-            GarbageType.PLASTIC -> plastic += amount
-            GarbageType.OIL -> oil += amount
-            GarbageType.CHEMICALS -> chemical += amount
-        }
-        collectedGarbage.compute(corporationId) { _, v -> v?.plus(amount) ?: amount }
+    fun logCollectGarbage(shipId: Int, amount: Int, garbageId: Int, garbageType: GarbageType) {
         printer.println(
             "Garbage Collection: Ship $shipId collected $amount of garbage $garbageType " +
                 "with $garbageId."
@@ -336,23 +318,17 @@ object Logger {
     /**
      * Log statistics.
      */
-    fun logStatistics(leftoverGarbage: Int) {
+    fun logStatistics(statistics: Statistics, leftoverGarbage: Int) {
         printer.println("Simulation Info: Simulation statistics are calculated.")
-        printer.flush()
-        for (corporationId in collectedGarbage.keys.sorted()) {
-            printer.println(
-                "Simulation Statistics: Corporation $corporationId " +
-                    "collected ${collectedGarbage.getValue(corporationId)} of garbage."
-            )
-            printer.flush()
+        for ((corporationId, collected) in statistics.corporations) {
+            printer.println("Simulation Statistics: Corporation $corporationId collected $collected of garbage.")
         }
-        printer.flush()
+        val plastic = statistics.collected(GarbageType.PLASTIC)
+        val oil = statistics.collected(GarbageType.OIL)
+        val chemicals = statistics.collected(GarbageType.CHEMICALS)
         printer.println("Simulation Statistics: Total amount of plastic collected: $plastic.")
-        printer.flush()
         printer.println("Simulation Statistics: Total amount of oil collected: $oil.")
-        printer.flush()
-        printer.println("Simulation Statistics: Total amount of chemicals collected: $chemical.")
-        printer.flush()
+        printer.println("Simulation Statistics: Total amount of chemicals collected: $chemicals.")
         printer.println("Simulation Statistics: Total amount of garbage still in the ocean: $leftoverGarbage.")
         printer.flush()
     }

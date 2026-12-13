@@ -1,12 +1,12 @@
 package saardives.control
 
-import saardives.Constants
 import saardives.Logger
 import saardives.data.Corporation
 import saardives.data.Garbage
 import saardives.data.OceanMap
 import saardives.data.RefuelLogData
 import saardives.data.Ship
+import saardives.data.Statistics
 import saardives.enums.Behaviour
 import saardives.enums.GarbageType
 import saardives.enums.ShipType
@@ -19,8 +19,11 @@ import saardives.task.CooperationTask
 class ShipHandler(
     private val oceanMap: OceanMap,
     private val visibilityHandler: VisibilityHandler,
-    private val corporations: List<Corporation>
+    private val corporations: List<Corporation>,
+    private val statistics: Statistics,
 ) {
+    // A purchased ship gets the next ID after the highest one so far.
+    private var highestShipId = corporations.flatMap { it.ships }.maxOfOrNull { it.id } ?: 0
 
     /**
      * Handles the tracker attachment for the given corporation.
@@ -113,25 +116,18 @@ class ShipHandler(
         if (shipCapacity >= garbage.amount) {
             ship.garbageCapacity[garbage.type] = shipCapacity - garbage.amount
             oceanMap.removeGarbage(garbage)
-            Logger.logCollectGarbage(
-                ship.id,
-                garbage.amount,
-                garbage.id,
-                garbage.type,
-                ship.corporation.id
-            )
+            recordCollection(ship, garbage, garbage.amount)
         } else if (shipCapacity > 0) {
             ship.garbageCapacity[garbage.type] = 0
             garbage.amount -= shipCapacity
-            Logger.logCollectGarbage(
-                ship.id,
-                shipCapacity,
-                garbage.id,
-                garbage.type,
-                ship.corporation.id
-            )
+            recordCollection(ship, garbage, shipCapacity)
         }
         return true
+    }
+
+    private fun recordCollection(ship: Ship, garbage: Garbage, amount: Int) {
+        statistics.recordCollection(ship.corporation.id, garbage.type, amount)
+        Logger.logCollectGarbage(ship.id, amount, garbage.id, garbage.type)
     }
 
     /**
@@ -537,7 +533,7 @@ class ShipHandler(
             ship.corporation.shipProp = ship.targetHarbor?.shipyardStation?.shipProp
             ship.corporation.shipDeliveryTime = ship.targetHarbor?.shipyardStation?.deliveryTime ?: 0
             // ship.corporation.shipDeliveryTime-- // Counter started
-            ship.corporation.newShipID = ++Constants.MAX_SHIP_ID
+            ship.corporation.newShipID = ++highestShipId
             ship.corporation.ordered = true
             ship.corporation.buyingLocation = ship.targetHarbor?.location ?: 0
             Logger.logShipPurchase(ship.id, ship.corporation.newShipID, harborID, shipCost, 0, 0, true)
