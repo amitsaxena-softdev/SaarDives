@@ -261,6 +261,9 @@ class ShipHandler(
                 null,
                 true
             )
+            // Count the refuel now, not when it ends next tick, so that ships arriving at the same time cannot all
+            // pay for the station's last refuel.
+            ship.targetHarbor?.refuelingStation?.let { it.refuelTimes -= 1 }
             // Adding the ship to the refuel ending queue
             affordedShips.add(ship)
         } else {
@@ -286,13 +289,8 @@ class ShipHandler(
     private fun refuelShipEnd(ship: Ship, logShips: MutableMap<Int, RefuelLogData>) {
         val shipTile = oceanMap.getShipTile(ship)
         ship.velocity = 0
-        // First check if the refueling station can actually afford it
-        if (ship.targetHarbor?.refuelingStation?.refuelTimes?.let { it < 1 } == true) {
-            ship.refuelingFromStation = false
-            return
-        }
 
-        // Now the refueling must have been completed
+        // The station counted this refuel when it started, so it is complete now
         ship.waitingAtHarbor = false
         val refuelingCost = ship.targetHarbor?.refuelingStation?.refuelCost ?: 0
 
@@ -314,9 +312,6 @@ class ShipHandler(
             ship.refuelingOwnCap = false
         } else {
             ship.fuel = ship.maxFuel
-        }
-        ship.targetHarbor?.refuelingStation?.let { station ->
-            station.refuelTimes -= 1
         }
         ship.targetHarbor = null // Removing the target harbor of the ship
         ship.refuelingFromStation = false

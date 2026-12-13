@@ -2,6 +2,21 @@
 
 Newest first.
 
+## 2026-12-13: A station counts a refuel when it starts
+
+**Decision:** A refueling station takes one of its remaining refuels when a ship starts to refuel and pays, not
+when the refuel ends in the next tick. A ship that arrives when no refuel is left pays nothing and is not refueled,
+as before for a station that has run out. A refuel that is cancelled after it started, for example by a
+restriction, still uses up its refuel, as it uses up the money.
+
+**Reason:** The station checked its remaining refuels at the start but counted them down only at the end. All ships
+that arrived in the same tick passed the check, so several ships paid for the station's last refuel and only the
+first was refueled; the others got neither fuel nor a log line.
+
+**Rejected alternatives:** Refunding the ships that lose out when the refuel ends, which needs a log line for the
+refund that the log format does not have; reserving refuels and releasing them on every path that cancels a
+refuel, which spreads one rule over the movement, event and refueling code.
+
 ## 2026-12-13: Releases are built from version tags
 
 **Decision:** Pushing a tag `v<version>` starts `release.yml`. It fails unless the tag matches `version` in
@@ -120,8 +135,10 @@ them. That needs a second rule next to `canRefuelShip`, whose refill branch woul
 **Decision:** If pirates have sunk a task's ship by the tick the task starts, the task is dropped without a log
 line. If they sink a task's reward ship before the task is finished, nobody gets the reward and no reward line is
 logged. A pirate attack on a ship that an earlier attack sank is logged like any other event but changes nothing.
+A ship sunk while it waits at a station to finish refueling or a repair leaves the station's queue, and what its
+corporation paid is not refunded.
 
-**Reason:** In all three cases the simulation crashed. The log has no line for a dropped task or a lost reward, and
+**Reason:** In all four cases the simulation crashed. The log has no line for a dropped task or a lost reward, and
 the simulation already drops a task without a line when its destination is out of reach. Every event is logged
 when its tick comes, as a storm is even when it moves no garbage.
 
