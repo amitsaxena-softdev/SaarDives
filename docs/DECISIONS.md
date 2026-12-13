@@ -2,17 +2,19 @@
 
 Newest first.
 
-## 2026-12-13: Tasks for ships that pirates sank
+## 2026-12-13: Ships that pirates sank
 
 **Decision:** If pirates have sunk a task's ship by the tick the task starts, the task is dropped without a log
 line. If they sink a task's reward ship before the task is finished, nobody gets the reward and no reward line is
-logged.
+logged. A pirate attack on a ship that an earlier attack sank is logged like any other event but changes nothing.
 
-**Reason:** In both cases the simulation crashed. The log has no line for a dropped task or a lost reward, and the
-simulation already drops a task without a line when its destination is out of reach.
+**Reason:** In all three cases the simulation crashed. The log has no line for a dropped task or a lost reward, and
+the simulation already drops a task without a line when its destination is out of reach. Every event is logged
+when its tick comes, as a storm is even when it moves no garbage.
 
 **Rejected alternatives:** A new log line, which would change the log format that the tests check; giving the
-reward to another ship; rejecting such scenarios in the parser, which would refuse inputs that are valid.
+reward to another ship; leaving a second attack out of the log; rejecting such scenarios in the parser, which would
+refuse inputs that are valid.
 
 ## 2026-12-13: Run detekt without type resolution
 
