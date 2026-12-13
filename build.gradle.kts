@@ -20,9 +20,6 @@ val systemtest: SourceSet = sourceSets.create("systemtest") {
 }
 
 dependencies {
-    implementation("io.github.oshai:kotlin-logging-jvm:7.0.0")
-    implementation("org.slf4j:slf4j-api:2.0.7")
-    implementation("org.slf4j:slf4j-simple:2.0.7")
     implementation("org.json:json:20240303")
     implementation("com.github.erosb:json-sKema:0.16.0")
 

@@ -14,6 +14,8 @@ class AllStations : SystemTest() {
 
     override val maxTicks = 5
 
+    override val expectedExitCode = 1
+
     override fun run() {
         assertNextLine("Initialization Info: allStations.json is invalid.")
         assertEnd()

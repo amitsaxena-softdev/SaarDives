@@ -2,6 +2,24 @@
 
 Newest first.
 
+## 2026-12-13: Command-line errors and exit codes
+
+**Decision:** The simulator checks its command line before it reads any file. `--map`, `--corporations`,
+`--scenario` and `--max_ticks` are required, `--out` is optional, and `--help` prints the usage. Unknown, repeated
+or empty options are errors. A wrong command line exits with 2, an input file that cannot be read, is not JSON or
+fails validation exits with 1, and help or a finished simulation exits with 0. Errors go to standard error as one
+line, `saardives: <message>`, that names the file and the reason. The files are read one at a time, so the log
+still says which file was invalid.
+
+**Reason:** Before, no arguments or `--help` crashed with a stack trace, a missing file or malformed JSON did the
+same, unknown options were ignored, a missing `--max_ticks` silently simulated nothing, and an invalid file exited
+with 0, so scripts could not tell a failed run from a good one. The usual Unix convention of 2 for usage errors
+lets a caller tell its own mistakes from bad input files.
+
+**Rejected alternatives:** A command-line library such as kotlinx-cli, a dependency for five options; defaulting
+`--max_ticks`, which hides a forgotten option; keeping kotlin-logging and slf4j-simple just to print one error
+line.
+
 ## 2026-12-13: Refueling ships refill when they cannot fill the closest ship
 
 **Decision:** A refueling ship heads for the closest ship of its corporation that has less than half of its fuel
