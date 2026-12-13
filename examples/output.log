@@ -1,0 +1,388 @@
+Initialization Info: map.json successfully parsed and validated.
+Initialization Info: corporations.json successfully parsed and validated.
+Initialization Info: scenario.json successfully parsed and validated.
+Simulation Info: Simulation started.
+Simulation Info: Tick 0 started.
+Corporation Action: Corporation 0 is starting to move its ships.
+Ship Movement: Ship 0 moved with speed 25 to tile 3.
+Corporation Action: Corporation 0 is starting to collect garbage.
+Corporation Action: Corporation 0 is starting to cooperate with other corporations.
+Corporation Action: Corporation 0 is starting to refuel.
+Corporation Action: Corporation 0 finished its actions.
+Corporation Action: Corporation 1 is starting to move its ships.
+Ship Movement: Ship 4 moved with speed 15 to tile 5.
+Corporation Action: Corporation 1 is starting to collect garbage.
+Corporation Action: Corporation 1 is starting to cooperate with other corporations.
+Corporation Action: Corporation 1 is starting to refuel.
+Corporation Action: Corporation 1 finished its actions.
+Simulation Info: Tick 1 started.
+Corporation Action: Corporation 0 is starting to move its ships.
+Ship Movement: Ship 0 moved with speed 50 to tile 28.
+Ship Movement: Ship 1 moved with speed 10 to tile 7.
+Ship Movement: Ship 2 moved with speed 10 to tile 14.
+Corporation Action: Corporation 0 is starting to collect garbage.
+Corporation Action: Corporation 0 is starting to cooperate with other corporations.
+Corporation Action: Corporation 0 is starting to refuel.
+Corporation Action: Corporation 0 finished its actions.
+Corporation Action: Corporation 1 is starting to move its ships.
+Ship Movement: Ship 4 moved with speed 30 to tile 2.
+Corporation Action: Corporation 1 is starting to collect garbage.
+Corporation Action: Corporation 1 is starting to cooperate with other corporations.
+Corporation Action: Corporation 1 is starting to refuel.
+Corporation Action: Corporation 1 finished its actions.
+Task: Task 1 of type EXPLORE with ship 0 is added with destination 29.
+Simulation Info: Tick 2 started.
+Corporation Action: Corporation 0 is starting to move its ships.
+Ship Movement: Ship 0 moved with speed 25 to tile 27.
+Ship Movement: Ship 1 moved with speed 10 to tile 8.
+Ship Movement: Ship 2 moved with speed 12 to tile 13.
+Corporation Action: Corporation 0 is starting to collect garbage.
+Corporation Action: Corporation 0 is starting to cooperate with other corporations.
+Corporation Action: Corporation 0 is starting to refuel.
+Corporation Action: Corporation 0 finished its actions.
+Corporation Action: Corporation 1 is starting to move its ships.
+Ship Movement: Ship 4 moved with speed 45 to tile 28.
+Corporation Action: Corporation 1 is starting to collect garbage.
+Corporation Action: Corporation 1 is starting to cooperate with other corporations.
+Corporation Action: Corporation 1 is starting to refuel.
+Corporation Action: Corporation 1 finished its actions.
+Event: Event 1 of type OIL_SPILL happened.
+Simulation Info: Tick 3 started.
+Corporation Action: Corporation 0 is starting to move its ships.
+Ship Movement: Ship 0 moved with speed 50 to tile 29.
+Ship Movement: Ship 1 moved with speed 10 to tile 9.
+Ship Movement: Ship 2 moved with speed 12 to tile 30.
+Corporation Action: Corporation 0 is starting to collect garbage.
+Corporation Action: Corporation 0 is starting to cooperate with other corporations.
+Corporation Action: Corporation 0 is starting to refuel.
+Purchase: Ship 1 ordered a refueling ship with id 5 at harbor 1 for 1234 credits.
+Corporation Action: Corporation 0 finished its actions.
+Corporation Action: Corporation 1 is starting to move its ships.
+Ship Movement: Ship 3 moved with speed 12 to tile 5.
+Corporation Action: Corporation 1 is starting to collect garbage.
+Corporation Action: Corporation 1 is starting to cooperate with other corporations.
+Corporation Action: Corporation 1 is starting to refuel.
+Corporation Action: Corporation 1 finished its actions.
+Event: Event 2 of type STORM happened.
+Reward: Task 1: Ship 0 received reward of type TELESCOPE.
+Simulation Info: Tick 4 started.
+Corporation Action: Corporation 0 is starting to move its ships.
+Ship Movement: Ship 0 moved with speed 25 to tile 22.
+Ship Movement: Ship 2 moved with speed 12 to tile 23.
+Corporation Action: Corporation 0 is starting to collect garbage.
+Corporation Action: Corporation 0 is starting to cooperate with other corporations.
+Corporation Action: Corporation 0 is starting to refuel.
+Corporation Action: Corporation 0 finished its actions.
+Corporation Action: Corporation 1 is starting to move its ships.
+Ship Movement: Ship 3 moved with speed 12 to tile 14.
+Ship Movement: Ship 4 moved with speed 15 to tile 22.
+Corporation Action: Corporation 1 is starting to collect garbage.
+Corporation Action: Corporation 1 is starting to cooperate with other corporations.
+Corporation Action: Corporation 1 is starting to refuel.
+Corporation Action: Corporation 1 finished its actions.
+Simulation Info: Tick 5 started.
+Corporation Action: Corporation 0 is starting to move its ships.
+Ship Movement: Ship 1 moved with speed 10 to tile 8.
+Ship Movement: Ship 2 moved with speed 12 to tile 22.
+Corporation Action: Corporation 0 is starting to collect garbage.
+Garbage Collection: Ship 2 collected 900 of garbage OIL with 1.
+Corporation Action: Corporation 0 is starting to cooperate with other corporations.
+Corporation Action: Corporation 0 is starting to refuel.
+Corporation Action: Corporation 0 finished its actions.
+Corporation Action: Corporation 1 is starting to move its ships.
+Ship Movement: Ship 3 moved with speed 12 to tile 13.
+Ship Movement: Ship 4 moved with speed 15 to tile 10.
+Corporation Action: Corporation 1 is starting to collect garbage.
+Corporation Action: Corporation 1 is starting to cooperate with other corporations.
+Corporation Action: Corporation 1 is starting to refuel.
+Corporation Action: Corporation 1 finished its actions.
+Simulation Info: Tick 6 started.
+Corporation Action: Corporation 0 is starting to move its ships.
+Ship Movement: Ship 0 moved with speed 25 to tile 10.
+Ship Movement: Ship 1 moved with speed 10 to tile 15.
+Corporation Action: Corporation 0 is starting to collect garbage.
+Corporation Action: Corporation 0 is starting to cooperate with other corporations.
+Corporation Action: Corporation 0 is starting to refuel.
+Corporation Action: Corporation 0 finished its actions.
+Corporation Action: Corporation 1 is starting to move its ships.
+Ship Movement: Ship 3 moved with speed 12 to tile 30.
+Corporation Action: Corporation 1 is starting to collect garbage.
+Corporation Action: Corporation 1 is starting to cooperate with other corporations.
+Corporation Action: Corporation 1 is starting to refuel.
+Corporation Action: Corporation 1 finished its actions.
+Simulation Info: Tick 7 started.
+Corporation Action: Corporation 0 is starting to move its ships.
+Ship Movement: Ship 1 moved with speed 10 to tile 14.
+Ship Movement: Ship 2 moved with speed 10 to tile 10.
+Corporation Action: Corporation 0 is starting to collect garbage.
+Corporation Action: Corporation 0 is starting to cooperate with other corporations.
+Corporation Action: Corporation 0 is starting to refuel.
+Purchase: Ship 5 delivered to corporation 0 at 9.
+Corporation Action: Corporation 0 finished its actions.
+Corporation Action: Corporation 1 is starting to move its ships.
+Ship Movement: Ship 3 moved with speed 12 to tile 23.
+Corporation Action: Corporation 1 is starting to collect garbage.
+Corporation Action: Corporation 1 is starting to cooperate with other corporations.
+Corporation Action: Corporation 1 is starting to refuel.
+Corporation Action: Corporation 1 finished its actions.
+Simulation Info: Tick 8 started.
+Corporation Action: Corporation 0 is starting to move its ships.
+Ship Movement: Ship 1 moved with speed 10 to tile 15.
+Ship Movement: Ship 2 moved with speed 12 to tile 25.
+Corporation Action: Corporation 0 is starting to collect garbage.
+Garbage Collection: Ship 2 collected 200 of garbage OIL with 7.
+Corporation Action: Corporation 0 is starting to cooperate with other corporations.
+Corporation Action: Corporation 0 is starting to refuel.
+Corporation Action: Corporation 0 finished its actions.
+Corporation Action: Corporation 1 is starting to move its ships.
+Ship Movement: Ship 3 moved with speed 12 to tile 10.
+Corporation Action: Corporation 1 is starting to collect garbage.
+Garbage Collection: Ship 3 collected 500 of garbage PLASTIC with 3.
+Corporation Action: Corporation 1 is starting to cooperate with other corporations.
+Corporation Action: Corporation 1 is starting to refuel.
+Corporation Action: Corporation 1 finished its actions.
+Simulation Info: Tick 9 started.
+Corporation Action: Corporation 0 is starting to move its ships.
+Ship Movement: Ship 0 moved with speed 25 to tile 24.
+Ship Movement: Ship 1 moved with speed 10 to tile 8.
+Corporation Action: Corporation 0 is starting to collect garbage.
+Corporation Action: Corporation 0 is starting to cooperate with other corporations.
+Corporation Action: Corporation 0 is starting to refuel.
+Corporation Action: Corporation 0 finished its actions.
+Corporation Action: Corporation 1 is starting to move its ships.
+Ship Movement: Ship 4 moved with speed 15 to tile 24.
+Corporation Action: Corporation 1 is starting to collect garbage.
+Corporation Action: Corporation 1 is starting to cooperate with other corporations.
+Corporation Action: Corporation 1 is starting to refuel.
+Corporation Action: Corporation 1 finished its actions.
+Event: Event 3 of type TYPHOON happened.
+Event: Typhoon 3 at tile 24 with radius 0 affected ships: 0, 4.
+Simulation Info: Tick 10 started.
+Corporation Action: Corporation 0 is starting to move its ships.
+Ship Movement: Ship 0 moved with speed 21 to tile 16.
+Ship Movement: Ship 1 moved with speed 10 to tile 9.
+Ship Movement: Ship 2 moved with speed 10 to tile 34.
+Corporation Action: Corporation 0 is starting to collect garbage.
+Garbage Collection: Ship 2 collected 600 of garbage OIL with 2.
+Garbage Collection: Ship 2 collected 200 of garbage OIL with 11.
+Corporation Action: Corporation 0 is starting to cooperate with other corporations.
+Corporation Action: Corporation 0 is starting to refuel.
+Purchase: Ship 1 ordered a refueling ship with id 6 at harbor 1 for 1234 credits.
+Corporation Action: Corporation 0 finished its actions.
+Corporation Action: Corporation 1 is starting to move its ships.
+Ship Movement: Ship 3 moved with speed 12 to tile 25.
+Ship Movement: Ship 4 moved with speed 11 to tile 33.
+Corporation Action: Corporation 1 is starting to collect garbage.
+Corporation Action: Corporation 1 is starting to cooperate with other corporations.
+Corporation Action: Corporation 1 is starting to refuel.
+Corporation Action: Corporation 1 finished its actions.
+Simulation Info: Tick 11 started.
+Corporation Action: Corporation 0 is starting to move its ships.
+Ship Movement: Ship 0 moved with speed 40 to tile 9.
+Corporation Action: Corporation 0 is starting to collect garbage.
+Corporation Action: Corporation 0 is starting to cooperate with other corporations.
+Corporation Action: Corporation 0 is starting to refuel.
+Repair: Ship 0 is being repaired at harbor 1 for 200 credits.
+Corporation Action: Corporation 0 finished its actions.
+Corporation Action: Corporation 1 is starting to move its ships.
+Ship Movement: Ship 3 moved with speed 12 to tile 36.
+Ship Movement: Ship 4 moved with speed 22 to tile 9.
+Corporation Action: Corporation 1 is starting to collect garbage.
+Garbage Collection: Ship 3 collected 800 of garbage PLASTIC with 4.
+Corporation Action: Corporation 1 is starting to cooperate with other corporations.
+Corporation Action: Corporation 1 is starting to refuel.
+Repair: Ship 4 is being repaired at harbor 1 for 200 credits.
+Corporation Action: Corporation 1 finished its actions.
+Simulation Info: Tick 12 started.
+Corporation Action: Corporation 0 is starting to move its ships.
+Ship Movement: Ship 2 moved with speed 10 to tile 17.
+Corporation Action: Corporation 0 is starting to collect garbage.
+Garbage Collection: Ship 2 collected 200 of garbage OIL with 6.
+Corporation Action: Corporation 0 is starting to cooperate with other corporations.
+Cooperation: Corporation 0 cooperated with corporation 1 with ship 1 to ship 4.
+Corporation Action: Corporation 0 is starting to refuel.
+Repair: Ship 0 is repaired.
+Corporation Action: Corporation 0 finished its actions.
+Corporation Action: Corporation 1 is starting to move its ships.
+Corporation Action: Corporation 1 is starting to collect garbage.
+Corporation Action: Corporation 1 is starting to cooperate with other corporations.
+Corporation Action: Corporation 1 is starting to refuel.
+Repair: Ship 4 is repaired.
+Corporation Action: Corporation 1 finished its actions.
+Event: Event 4 of type RESTRICTION happened.
+Simulation Info: Tick 13 started.
+Corporation Action: Corporation 0 is starting to move its ships.
+Ship Movement: Ship 0 moved with speed 25 to tile 16.
+Corporation Action: Corporation 0 is starting to collect garbage.
+Corporation Action: Corporation 0 is starting to cooperate with other corporations.
+Corporation Action: Corporation 0 is starting to refuel.
+Corporation Action: Corporation 0 finished its actions.
+Corporation Action: Corporation 1 is starting to move its ships.
+Ship Movement: Ship 4 moved with speed 15 to tile 16.
+Corporation Action: Corporation 1 is starting to collect garbage.
+Corporation Action: Corporation 1 is starting to cooperate with other corporations.
+Corporation Action: Corporation 1 is starting to refuel.
+Corporation Action: Corporation 1 finished its actions.
+Simulation Info: Tick 14 started.
+Corporation Action: Corporation 0 is starting to move its ships.
+Ship Movement: Ship 1 moved with speed 10 to tile 8.
+Ship Movement: Ship 2 moved with speed 10 to tile 9.
+Corporation Action: Corporation 0 is starting to collect garbage.
+Corporation Action: Corporation 0 is starting to cooperate with other corporations.
+Corporation Action: Corporation 0 is starting to refuel.
+Purchase: Ship 6 delivered to corporation 0 at 9.
+Corporation Action: Corporation 0 finished its actions.
+Corporation Action: Corporation 1 is starting to move its ships.
+Corporation Action: Corporation 1 is starting to collect garbage.
+Corporation Action: Corporation 1 is starting to cooperate with other corporations.
+Corporation Action: Corporation 1 is starting to refuel.
+Corporation Action: Corporation 1 finished its actions.
+Simulation Info: Tick 15 started.
+Corporation Action: Corporation 0 is starting to move its ships.
+Ship Movement: Ship 1 moved with speed 10 to tile 9.
+Corporation Action: Corporation 0 is starting to collect garbage.
+Corporation Action: Corporation 0 is starting to cooperate with other corporations.
+Corporation Action: Corporation 0 is starting to refuel.
+Purchase: Ship 1 ordered a refueling ship with id 7 at harbor 1 for 1234 credits.
+Corporation Action: Corporation 0 finished its actions.
+Corporation Action: Corporation 1 is starting to move its ships.
+Corporation Action: Corporation 1 is starting to collect garbage.
+Corporation Action: Corporation 1 is starting to cooperate with other corporations.
+Corporation Action: Corporation 1 is starting to refuel.
+Corporation Action: Corporation 1 finished its actions.
+Simulation Info: Tick 16 started.
+Corporation Action: Corporation 0 is starting to move its ships.
+Ship Movement: Ship 2 moved with speed 10 to tile 16.
+Corporation Action: Corporation 0 is starting to collect garbage.
+Garbage Collection: Ship 2 collected 200 of garbage OIL with 5.
+Corporation Action: Corporation 0 is starting to cooperate with other corporations.
+Corporation Action: Corporation 0 is starting to refuel.
+Corporation Action: Corporation 0 finished its actions.
+Corporation Action: Corporation 1 is starting to move its ships.
+Ship Movement: Ship 4 moved with speed 15 to tile 32.
+Corporation Action: Corporation 1 is starting to collect garbage.
+Corporation Action: Corporation 1 is starting to cooperate with other corporations.
+Corporation Action: Corporation 1 is starting to refuel.
+Corporation Action: Corporation 1 finished its actions.
+Simulation Info: Tick 17 started.
+Corporation Action: Corporation 0 is starting to move its ships.
+Ship Movement: Ship 0 moved with speed 25 to tile 32.
+Ship Movement: Ship 1 moved with speed 10 to tile 8.
+Ship Movement: Ship 5 moved with speed 27 to tile 32.
+Corporation Action: Corporation 0 is starting to collect garbage.
+Corporation Action: Corporation 0 is starting to cooperate with other corporations.
+Corporation Action: Corporation 0 is starting to refuel.
+Refueling: Ship 5 started to refuel ship 0.
+Corporation Action: Corporation 0 finished its actions.
+Corporation Action: Corporation 1 is starting to move its ships.
+Corporation Action: Corporation 1 is starting to collect garbage.
+Corporation Action: Corporation 1 is starting to cooperate with other corporations.
+Corporation Action: Corporation 1 is starting to refuel.
+Corporation Action: Corporation 1 finished its actions.
+Simulation Info: Tick 18 started.
+Corporation Action: Corporation 0 is starting to move its ships.
+Ship Movement: Ship 1 moved with speed 10 to tile 7.
+Ship Movement: Ship 2 moved with speed 10 to tile 32.
+Corporation Action: Corporation 0 is starting to collect garbage.
+Garbage Collection: Ship 2 collected 200 of garbage OIL with 9.
+Corporation Action: Corporation 0 is starting to cooperate with other corporations.
+Corporation Action: Corporation 0 is starting to refuel.
+Corporation Action: Corporation 0 finished its actions.
+Corporation Action: Corporation 1 is starting to move its ships.
+Ship Movement: Ship 4 moved with speed 15 to tile 33.
+Corporation Action: Corporation 1 is starting to collect garbage.
+Corporation Action: Corporation 1 is starting to cooperate with other corporations.
+Corporation Action: Corporation 1 is starting to refuel.
+Corporation Action: Corporation 1 finished its actions.
+Simulation Info: Tick 19 started.
+Corporation Action: Corporation 0 is starting to move its ships.
+Ship Movement: Ship 1 moved with speed 10 to tile 5.
+Corporation Action: Corporation 0 is starting to collect garbage.
+Corporation Action: Corporation 0 is starting to cooperate with other corporations.
+Corporation Action: Corporation 0 is starting to refuel.
+Refueling: Ship 5 finished refueling ship 0.
+Purchase: Ship 7 delivered to corporation 0 at 9.
+Corporation Action: Corporation 0 finished its actions.
+Corporation Action: Corporation 1 is starting to move its ships.
+Corporation Action: Corporation 1 is starting to collect garbage.
+Corporation Action: Corporation 1 is starting to cooperate with other corporations.
+Corporation Action: Corporation 1 is starting to refuel.
+Corporation Action: Corporation 1 finished its actions.
+Simulation Info: Tick 20 started.
+Corporation Action: Corporation 0 is starting to move its ships.
+Ship Movement: Ship 0 moved with speed 25 to tile 33.
+Ship Movement: Ship 1 moved with speed 10 to tile 4.
+Ship Movement: Ship 2 moved with speed 10 to tile 33.
+Corporation Action: Corporation 0 is starting to collect garbage.
+Garbage Collection: Ship 2 collected 200 of garbage OIL with 10.
+Corporation Action: Corporation 0 is starting to cooperate with other corporations.
+Corporation Action: Corporation 0 is starting to refuel.
+Corporation Action: Corporation 0 finished its actions.
+Corporation Action: Corporation 1 is starting to move its ships.
+Ship Movement: Ship 4 moved with speed 15 to tile 24.
+Corporation Action: Corporation 1 is starting to collect garbage.
+Corporation Action: Corporation 1 is starting to cooperate with other corporations.
+Corporation Action: Corporation 1 is starting to refuel.
+Corporation Action: Corporation 1 finished its actions.
+Event: Event 5 of type PIRATE_ATTACK happened.
+Simulation Info: Tick 21 started.
+Corporation Action: Corporation 0 is starting to move its ships.
+Ship Movement: Ship 0 moved with speed 25 to tile 24.
+Ship Movement: Ship 1 moved with speed 10 to tile 3.
+Corporation Action: Corporation 0 is starting to collect garbage.
+Corporation Action: Corporation 0 is starting to cooperate with other corporations.
+Corporation Action: Corporation 0 is starting to refuel.
+Corporation Action: Corporation 0 finished its actions.
+Corporation Action: Corporation 1 is starting to move its ships.
+Corporation Action: Corporation 1 is starting to collect garbage.
+Corporation Action: Corporation 1 is starting to cooperate with other corporations.
+Corporation Action: Corporation 1 is starting to refuel.
+Corporation Action: Corporation 1 finished its actions.
+Simulation Info: Tick 22 started.
+Corporation Action: Corporation 0 is starting to move its ships.
+Ship Movement: Ship 1 moved with speed 10 to tile 2.
+Ship Movement: Ship 2 moved with speed 10 to tile 24.
+Corporation Action: Corporation 0 is starting to collect garbage.
+Garbage Collection: Ship 2 collected 200 of garbage OIL with 8.
+Corporation Action: Corporation 0 is starting to cooperate with other corporations.
+Corporation Action: Corporation 0 is starting to refuel.
+Corporation Action: Corporation 0 finished its actions.
+Corporation Action: Corporation 1 is starting to move its ships.
+Corporation Action: Corporation 1 is starting to collect garbage.
+Corporation Action: Corporation 1 is starting to cooperate with other corporations.
+Corporation Action: Corporation 1 is starting to refuel.
+Corporation Action: Corporation 1 finished its actions.
+Simulation Info: Tick 23 started.
+Corporation Action: Corporation 0 is starting to move its ships.
+Ship Movement: Ship 0 moved with speed 25 to tile 13.
+Ship Movement: Ship 1 moved with speed 10 to tile 1.
+Corporation Action: Corporation 0 is starting to collect garbage.
+Corporation Action: Corporation 0 is starting to cooperate with other corporations.
+Corporation Action: Corporation 0 is starting to refuel.
+Corporation Action: Corporation 0 finished its actions.
+Corporation Action: Corporation 1 is starting to move its ships.
+Corporation Action: Corporation 1 is starting to collect garbage.
+Corporation Action: Corporation 1 is starting to cooperate with other corporations.
+Corporation Action: Corporation 1 is starting to refuel.
+Corporation Action: Corporation 1 finished its actions.
+Simulation Info: Tick 24 started.
+Corporation Action: Corporation 0 is starting to move its ships.
+Ship Movement: Ship 0 moved with speed 50 to tile 19.
+Ship Movement: Ship 1 moved with speed 10 to tile 2.
+Corporation Action: Corporation 0 is starting to collect garbage.
+Corporation Action: Corporation 0 is starting to cooperate with other corporations.
+Corporation Action: Corporation 0 is starting to refuel.
+Corporation Action: Corporation 0 finished its actions.
+Corporation Action: Corporation 1 is starting to move its ships.
+Corporation Action: Corporation 1 is starting to collect garbage.
+Corporation Action: Corporation 1 is starting to cooperate with other corporations.
+Corporation Action: Corporation 1 is starting to refuel.
+Corporation Action: Corporation 1 finished its actions.
+Simulation Info: Simulation ended.
+Simulation Info: Simulation statistics are calculated.
+Simulation Statistics: Corporation 0 collected 2900 of garbage.
+Simulation Statistics: Corporation 1 collected 1300 of garbage.
+Simulation Statistics: Total amount of plastic collected: 1300.
+Simulation Statistics: Total amount of oil collected: 2900.
+Simulation Statistics: Total amount of chemicals collected: 0.
+Simulation Statistics: Total amount of garbage still in the ocean: 0.

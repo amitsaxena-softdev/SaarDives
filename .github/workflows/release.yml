@@ -1,0 +1,52 @@
+name: Release
+
+# Pushing a tag such as v1.0.0 builds and tests that commit, then publishes a GitHub release with the jar.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Publish the release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check that the Gradle wrapper is an official release
+        uses: gradle/actions/wrapper-validation@v6
+
+      # No dependency cache: a release is built only from what the tagged commit names.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Check that the tag matches the project version
+        run: |
+          version=$(./gradlew --quiet properties --property version | sed -n 's/^version: //p')
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag $GITHUB_REF_NAME does not match the version $version in gradle.properties."
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Build, test, lint and measure coverage
+        run: ./gradlew build
+
+      - name: Publish the jar and its checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: build/libs
+        run: |
+          jar="saardives-$VERSION.jar"
+          sha256sum "$jar" > "$jar.sha256"
+          gh release create "$GITHUB_REF_NAME" "$jar" "$jar.sha256" --repo "$GITHUB_REPOSITORY" \
+            --title "SaarDives $VERSION" --generate-notes --verify-tag

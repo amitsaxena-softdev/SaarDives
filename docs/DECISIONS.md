@@ -2,6 +2,50 @@
 
 Newest first.
 
+## 2026-12-13: Releases are built from version tags
+
+**Decision:** Pushing a tag `v<version>` starts `release.yml`. It fails unless the tag matches `version` in
+`gradle.properties`, runs the full build on JDK 17, and publishes a GitHub release with the jar, a SHA-256
+checksum and notes that GitHub generates from the merged pull requests. The job has no dependency cache, and only
+it may write to the repository.
+
+**Reason:** A tag names exactly one commit, so the jar comes from code that CI also built, and the version inside
+the jar matches the release name. Without a cache, a release depends only on the tagged commit and the published
+libraries.
+
+**Rejected alternatives:** Building the jar locally and uploading it by hand, which nothing ties to a commit; a
+release for every push to `main`, which publishes versions nobody chose; reading the version from the tag and
+passing it to Gradle, which leaves `gradle.properties` out of date.
+
+## 2026-12-13: One runnable jar that carries its libraries and their licences
+
+**Decision:** `./gradlew jar` builds a single jar with the run-time libraries unpacked into it, and
+`THIRD-PARTY-NOTICES.txt` in `META-INF`. The jar is marked `Multi-Release`, like three of the libraries, and leaves
+out their `module-info.class` files.
+
+**Reason:** A stranger needs only Java to run one file with `java -jar`. Shipping the libraries means shipping their
+licence terms: the MIT licences require their copyright notices, and the Apache licence requires its text and the
+Kotlin NOTICE file. Without the `Multi-Release` attribute, the jar would use other SnakeYAML classes than
+`./gradlew run` does on Java 9 and newer.
+
+**Rejected alternatives:** The application plugin's zip with start scripts and a `lib` folder, which is more to
+download and unpack for the same result; the Shadow plugin, a build dependency for what a few lines of the `jar`
+task do; building the jar from `compileClasspath`, as before, which would miss any library needed only at run
+time.
+
+## 2026-12-13: The README's example is checked against its recorded log
+
+**Decision:** `examples/` holds a small two-corporation scenario that shows every kind of event, and
+`examples/output.log` is the full log it prints in 25 ticks. The system test `ExampleRun` runs the example and
+compares the output with that file line by line; the build copies `examples/` into the system tests' resources.
+
+**Reason:** The README quotes lines from this log, so a log change that the tests do not notice would make the
+README wrong. A recorded file also lets a reader see a whole run without running anything.
+
+**Rejected alternatives:** Writing the 388 expected lines into the test code like the regression tests, which buries
+the log in Kotlin; pointing the README at test inputs, which were written to test edge cases, not to show the
+simulation.
+
 ## 2026-12-13: Run state belongs to the simulation
 
 **Decision:** The garbage statistics live in a `Statistics` object and the counter for new ship IDs in
