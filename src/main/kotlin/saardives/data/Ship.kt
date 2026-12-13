@@ -39,7 +39,6 @@ class Ship(
     var goingToPurchase = false
     var refuelingFromStation = false // Will act as a switch for logging
     var targetedShip: Ship? = null // Ship which is being targeted to refuel
-    var targetedBy: Ship? = null
     var refuelingOwnCap = false
     var refuelOtherStarted = false
 
@@ -144,7 +143,6 @@ class Ship(
      * */
     fun canRefuelShip(ship: Ship): Boolean {
         if (refuelFuel >= ship.maxFuel) {
-            // ship.targetedBy = this // No need to target now
             targetedShip = ship
             // ship.corporation.refuelingOtherShips[this] = ship // might be needed
             return true
@@ -172,19 +170,19 @@ class Ship(
     }
 
     /**
-     * Decouples the ships in case of any ship drift or any events
+     * Decouples the ships in case of any ship drift or any events.
+     * Works from either side: afterwards neither this ship nor the ship it was coupled with
+     * refuels, targets or is refueled by the other.
      * @return Unit
      * */
     fun decoupleShips() {
-        if (refueledBy != null) {
-            refueledBy?.refuelingShip?.targetedShip = null
-            refueledBy?.refuelingShip = null
-            refueledBy = null
-        } else {
-            refuelingShip?.refueledBy = null
-            refuelingShip?.refueledBy?.targetedBy = null
-            refuelingShip = null
-            targetedShip = null
+        refueledBy?.let {
+            it.refuelingShip = null
+            it.targetedShip = null
         }
+        refueledBy = null
+        refuelingShip?.refueledBy = null
+        refuelingShip = null
+        targetedShip = null
     }
 }
