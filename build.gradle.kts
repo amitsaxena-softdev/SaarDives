@@ -20,8 +20,8 @@ val systemtest: SourceSet = sourceSets.create("systemtest") {
 }
 
 dependencies {
-    implementation("org.json:json:20240303")
-    implementation("com.github.erosb:json-sKema:0.16.0")
+    implementation("org.json:json:20260814")
+    implementation("com.github.erosb:json-sKema:0.33.0")
 
     testImplementation(kotlin("test"))
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
