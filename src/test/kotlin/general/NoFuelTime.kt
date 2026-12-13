@@ -1,12 +1,12 @@
 package general
 
-import de.unisaarland.cs.se.selab.control.Simulation
-import de.unisaarland.cs.se.selab.parser.Parser
-import de.unisaarland.cs.se.selab.parser.SimulationData
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
+import saardives.control.Simulation
+import saardives.parser.Parser
+import saardives.parser.SimulationData
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class NoFuelTime {

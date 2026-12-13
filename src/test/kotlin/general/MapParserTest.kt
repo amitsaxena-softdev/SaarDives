@@ -1,10 +1,10 @@
 package general
 
-import de.unisaarland.cs.se.selab.parser.MapParser
-import de.unisaarland.cs.se.selab.parser.SimulationData
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
+import saardives.parser.MapParser
+import saardives.parser.SimulationData
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

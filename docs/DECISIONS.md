@@ -26,12 +26,14 @@ working, tested behaviour.
 
 **Rejected alternatives:** Rewriting the movement and ship-handling code from scratch; leaving known bugs in place.
 
-## 2026-12-13: Project-specific names and self-contained build
+## 2026-12-13: Project-specific names and a self-contained build
 
-**Decision:** Replace the original course names (Gradle project, jar, Maven group and the
-`de.unisaarland.cs.se.selab` package) with project names. Remove the course's Maven server, its credentials and
-the bundled test-runner jar, so the project builds with nothing but a JDK.
+**Decision:** Name the Gradle project and the root package `saardives`, replacing the names the code started
+with. Remove the private Maven server, its credentials and the bundled test-runner jar, so the project builds with
+nothing but a JDK.
 
-**Reason:** Strangers must be able to clone, build and test the project. The course infrastructure is not public.
+**Reason:** Strangers must be able to clone, build and test the project, and the names should describe it.
 
-**Rejected alternatives:** Keeping the course namespace and build setup, which only builds inside the course.
+**Rejected alternatives:** Keeping the original namespace and build setup, which only worked in the environment the
+code was written for; a reverse-domain package such as `io.github.<user>.saardives`, which is longer and buys
+nothing for an application that is not published as a library.

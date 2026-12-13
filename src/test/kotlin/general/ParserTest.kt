@@ -1,10 +1,10 @@
 package general
 
-import de.unisaarland.cs.se.selab.parser.Parser
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
+import saardives.parser.Parser
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 

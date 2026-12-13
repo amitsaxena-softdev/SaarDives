@@ -16,7 +16,7 @@ Audience: engineers and recruiters looking at the owner's portfolio. The README 
 
 ## Structure
 
-- `src/main/kotlin/de/unisaarland/cs/se/selab/`: `Main.kt` (command line), `control/` (simulation phases),
+- `src/main/kotlin/saardives/`: `Main.kt` (command line), `control/` (simulation phases),
   `data/`, `event/`, `parser/`, `enums/`, `task/`.
 - `src/main/resources/schema/`: JSON Schemas for the input files.
 - `src/test/`: unit tests and their input files.

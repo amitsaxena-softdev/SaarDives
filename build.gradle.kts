@@ -152,15 +152,12 @@ tasks.build {
 }
 
 tasks.jar {
-    archiveFileName.set("selab.jar")
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
     manifest {
         attributes(
-            "Main-Class" to "de.unisaarland.cs.se.selab.MainKt",
-            "Entry-Point" to "de.unisaarland.cs.se.selab.MainKt",
-            "Implementation-Title" to "SeLab",
-            "Application-Name" to "SeLab",
+            "Main-Class" to application.mainClass,
+            "Implementation-Title" to "SaarDives",
             "Implementation-Version" to project.version,
         )
     }
@@ -177,5 +174,5 @@ tasks.jar {
 
 // Configure the main class for the application plugin
 application {
-    mainClass.set("de.unisaarland.cs.se.selab.MainKt")
+    mainClass.set("saardives.MainKt")
 }
