@@ -20,6 +20,12 @@ object Logger {
         printer = PrintWriter(filePathStr)
     }
 
+    /** Writes one line of the log and flushes it, so that the log is complete whenever the run stops. */
+    private fun log(line: String) {
+        printer.println(line)
+        printer.flush()
+    }
+
     /**
      * Log singular parsing result.
      */
@@ -30,16 +36,14 @@ object Logger {
         } else {
             " $filename is invalid."
         }
-        printer.println(outputLine)
-        printer.flush()
+        log(outputLine)
     }
 
     /**
      * Log start of simulation.
      */
     fun logSimStart() {
-        printer.println("Simulation Info: Simulation started.")
-        printer.flush()
+        log("Simulation Info: Simulation started.")
     }
 
     /**
@@ -47,16 +51,14 @@ object Logger {
      */
     fun logTickStart(tick: Int) {
         val outputLine = "Simulation Info: Tick $tick started."
-        printer.println(outputLine)
-        printer.flush()
+        log(outputLine)
     }
 
     /**
      * Log start of a move for corporation.
      */
     fun logStartMove(corporationId: Int) {
-        printer.println("Corporation Action: Corporation $corporationId is starting to move its ships.")
-        printer.flush()
+        log("Corporation Action: Corporation $corporationId is starting to move its ships.")
     }
 
     /**
@@ -64,8 +66,7 @@ object Logger {
      */
     fun logShipMove(shipId: Int, speed: Int, tileId: Int) {
         if (speed >= Constants.TILE_DISTANCE) {
-            printer.println("Ship Movement: Ship $shipId moved with speed $speed to tile $tileId.")
-            printer.flush()
+            log("Ship Movement: Ship $shipId moved with speed $speed to tile $tileId.")
         }
     }
 
@@ -73,60 +74,54 @@ object Logger {
      * Log start of garbage collection for a corporation
      */
     fun logCorpCollectGarbage(corporationId: Int) {
-        printer.println("Corporation Action: Corporation $corporationId is starting to collect garbage.")
-        printer.flush()
+        log("Corporation Action: Corporation $corporationId is starting to collect garbage.")
     }
 
     /**
      * Log use of tracker from a ship.
      */
     fun logAttachTracker(corporationId: Int, garbageId: Int, shipId: Int) {
-        printer.println(
+        log(
             "Corporation Action: Corporation $corporationId attached tracker to garbage $garbageId " +
                 "with ship $shipId."
         )
-        printer.flush()
     }
 
     /**
      * Log how much garbage collected by a ship.
      */
     fun logCollectGarbage(shipId: Int, amount: Int, garbageId: Int, garbageType: GarbageType) {
-        printer.println(
+        log(
             "Garbage Collection: Ship $shipId collected $amount of garbage $garbageType " +
                 "with $garbageId."
         )
-        printer.flush()
     }
 
     /**
      * Log start of cooperation of a corporation
      */
     fun logCoopStart(corporationId: Int) {
-        printer.println(
+        log(
             "Corporation Action: Corporation $corporationId " +
                 "is starting to cooperate with other corporations."
         )
-        printer.flush()
     }
 
     /**
      * Log cooperation between two corporation according to their respective ship.
      */
     fun logCoopWith(corporationA: Int, corporationB: Int, shipA: Int, shipB: Int) {
-        printer.println(
+        log(
             "Cooperation: Corporation $corporationA cooperated with corporation $corporationB with ship $shipA " +
                 "to ship $shipB."
         )
-        printer.flush()
     }
 
     /**
      * Log start of refueling of a ship.
      */
     fun logRefuelStart(corporationId: Int) {
-        printer.println("Corporation Action: Corporation $corporationId is starting to refuel.")
-        printer.flush()
+        log("Corporation Action: Corporation $corporationId is starting to refuel.")
     }
 
     /**
@@ -146,18 +141,17 @@ object Logger {
         refuelingShip: Boolean
     ) {
         if (success && refuelingShip) {
-            printer.println(
+            log(
                 "Refueling: Ship $shipId starts to fill " +
                     "its refuel capacity at harbor $harborId and paid ${cost ?: ""} credits."
             )
         } else if (success) {
-            printer.println(
+            log(
                 "Refueling: Ship $shipId starts to refuel at harbor $harborId and paid ${cost ?: ""} credits."
             )
         } else {
-            printer.println("Refueling: Ship $shipId cannot refuel at harbor $harborId.")
+            log("Refueling: Ship $shipId cannot refuel at harbor $harborId.")
         }
-        printer.flush()
     }
 
     /**
@@ -167,8 +161,7 @@ object Logger {
      * @return Unit
      * */
     fun logRefuelingDone(shipID: Int, harborID: Int) {
-        printer.println("Refueling: Ship $shipID refueled at harbor $harborID.")
-        printer.flush()
+        log("Refueling: Ship $shipID refueled at harbor $harborID.")
     }
 
     /**
@@ -179,22 +172,20 @@ object Logger {
      * */
     fun logRefuelFromShip(shipID: Int, otherShipID: Int, started: Boolean) {
         if (started) {
-            printer.println("Refueling: Ship $shipID started to refuel ship $otherShipID.")
+            log("Refueling: Ship $shipID started to refuel ship $otherShipID.")
         } else {
-            printer.println("Refueling: Ship $shipID finished refueling ship $otherShipID.")
+            log("Refueling: Ship $shipID finished refueling ship $otherShipID.")
         }
-        printer.flush()
     }
 
     /**
      * Log unloading of garbage from a ship.
      */
     fun logUnload(shipId: Int, amount: Int, garbageType: GarbageType, harborId: Int, returnAmount: Int) {
-        printer.println(
+        log(
             "Unload: Ship $shipId unloaded $amount of garbage " +
                 "$garbageType at harbor $harborId and received $returnAmount credits."
         )
-        printer.flush()
     }
 
     /**
@@ -207,13 +198,12 @@ object Logger {
      * */
     fun logRepair(shipID: Int, harborID: Int?, amount: Int?, started: Boolean) {
         if (started) {
-            printer.println(
+            log(
                 "Repair: Ship $shipID is being repaired at harbor ${harborID ?: ""} for ${amount ?: ""} credits."
             )
         } else {
-            printer.println("Repair: Ship $shipID is repaired.")
+            log("Repair: Ship $shipID is repaired.")
         }
-        printer.flush()
     }
 
     /**
@@ -237,22 +227,20 @@ object Logger {
         started: Boolean,
     ) {
         if (started) {
-            printer.println(
+            log(
                 "Purchase: Ship $shipID ordered a " +
                     "refueling ship with id $refuelShipID at harbor $harborID for $amount credits."
             )
         } else {
-            printer.println("Purchase: Ship $refuelShipID delivered to corporation $corpID at $tileID.")
+            log("Purchase: Ship $refuelShipID delivered to corporation $corpID at $tileID.")
         }
-        printer.flush()
     }
 
     /**
      * Log end of corporation action for that tick.
      */
     fun logFinishAction(corporationId: Int) {
-        printer.println("Corporation Action: Corporation $corporationId finished its actions.")
-        printer.flush()
+        log("Corporation Action: Corporation $corporationId finished its actions.")
     }
 
     /**
@@ -265,72 +253,65 @@ object Logger {
         startTileId: Int,
         endTileId: Int
     ) {
-        printer.println(
+        log(
             "Current Drift: $garbageType $garbageId with amount $amount drifted from tile " +
                 "$startTileId to tile $endTileId."
         )
-        printer.flush()
     }
 
     /**
      * Log ship drifting from currents.
      */
     fun logShipDrift(shipId: Int, startTileId: Int, endTileId: Int) {
-        printer.println("Current Drift: Ship $shipId drifted from tile $startTileId to tile $endTileId.")
-        printer.flush()
+        log("Current Drift: Ship $shipId drifted from tile $startTileId to tile $endTileId.")
     }
 
     /**
      * Log event trigger.
      */
     fun logEvent(eventId: Int, eventType: String) {
-        printer.println("Event: Event $eventId of type $eventType happened.")
-        printer.flush()
+        log("Event: Event $eventId of type $eventType happened.")
     }
 
     /**
      * Log task assignment.
      */
     fun logTask(taskId: Int, taskType: TaskType, shipId: Int, destinationId: Int) {
-        printer.println(
+        log(
             "Task: Task $taskId of type $taskType with ship $shipId is added with destination " +
                 "$destinationId."
         )
-        printer.flush()
     }
 
     /**
      * Log reward distribution.
      */
     fun logReward(taskId: Int, shipId: Int, reward: RewardType) {
-        printer.println("Reward: Task $taskId: Ship $shipId received reward of type $reward.")
-        printer.flush()
+        log("Reward: Task $taskId: Ship $shipId received reward of type $reward.")
     }
 
     /**
      * Log end of simulation.
      */
     fun logSimEnd() {
-        printer.println("Simulation Info: Simulation ended.")
-        printer.flush()
+        log("Simulation Info: Simulation ended.")
     }
 
     /**
      * Log statistics.
      */
     fun logStatistics(statistics: Statistics, leftoverGarbage: Int) {
-        printer.println("Simulation Info: Simulation statistics are calculated.")
+        log("Simulation Info: Simulation statistics are calculated.")
         for ((corporationId, collected) in statistics.corporations) {
-            printer.println("Simulation Statistics: Corporation $corporationId collected $collected of garbage.")
+            log("Simulation Statistics: Corporation $corporationId collected $collected of garbage.")
         }
         val plastic = statistics.collected(GarbageType.PLASTIC)
         val oil = statistics.collected(GarbageType.OIL)
         val chemicals = statistics.collected(GarbageType.CHEMICALS)
-        printer.println("Simulation Statistics: Total amount of plastic collected: $plastic.")
-        printer.println("Simulation Statistics: Total amount of oil collected: $oil.")
-        printer.println("Simulation Statistics: Total amount of chemicals collected: $chemicals.")
-        printer.println("Simulation Statistics: Total amount of garbage still in the ocean: $leftoverGarbage.")
-        printer.flush()
+        log("Simulation Statistics: Total amount of plastic collected: $plastic.")
+        log("Simulation Statistics: Total amount of oil collected: $oil.")
+        log("Simulation Statistics: Total amount of chemicals collected: $chemicals.")
+        log("Simulation Statistics: Total amount of garbage still in the ocean: $leftoverGarbage.")
     }
 
     /**
@@ -338,7 +319,6 @@ object Logger {
      * */
     fun logTyphoonDamage(eventID: Int, tileID: Int, radius: Int, shipIDs: List<Int>) {
         val shipIdsString = shipIDs.joinToString(", ")
-        printer.println("Event: Typhoon $eventID at tile $tileID with radius $radius affected ships: $shipIdsString.")
-        printer.flush()
+        log("Event: Typhoon $eventID at tile $tileID with radius $radius affected ships: $shipIdsString.")
     }
 }
