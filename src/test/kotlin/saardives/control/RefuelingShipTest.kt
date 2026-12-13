@@ -28,7 +28,7 @@ class RefuelingShipTest {
         val refuelingShip = Ship(100, ShipType.REFUELING, corporation, 55, 27, 12345, 8, 0, mutableMapOf())
         refuelingShip.refuelCap = 25000
         refuelingShip.refuelFuel = 1000
-        refuelingShip.refuelTim = 2
+        refuelingShip.refuelTime = 2
         corporation.ships.add(refuelingShip)
         oceanMap.addShip(refuelingShip, oceanMap.getShipTile(shipInNeed))
 
@@ -61,7 +61,7 @@ class RefuelingShipTest {
         val refuelingShip = Ship(100, ShipType.REFUELING, otherCorporation, 55, 27, 12345, 8, 0, mutableMapOf())
         refuelingShip.refuelCap = 25000
         refuelingShip.refuelFuel = 25000
-        refuelingShip.refuelTim = 2
+        refuelingShip.refuelTime = 2
         otherCorporation.ships.add(refuelingShip)
         oceanMap.addShip(refuelingShip, startTile)
 

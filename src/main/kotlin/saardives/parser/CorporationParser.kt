@@ -390,7 +390,7 @@ class CorporationParser(private val jsonString: String, private var simulationDa
 
         // check if ship is actually being claimed by the corporation that it specifies
         return if (!doesCorpClaimShip(corporation, ship)) {
-            Result.failure(ParserException("Ship ${ship.id} is not being claimed by it's corp $corporation."))
+            Result.failure(ParserException("Ship ${ship.id} is not claimed by its corporation $corporation."))
         } else {
             Result.success(ship)
         }

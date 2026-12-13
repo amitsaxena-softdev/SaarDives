@@ -67,7 +67,7 @@ class TyphoonEvent(
     }
 
     /**
-     * Disposes the garbages, by creating 3 piles per ship, assigning them the maxGarbageID everytime and
+     * Disposes the garbage, by creating 3 piles per ship, assigning them the maxGarbageID every time and
      * adding them to the createdGarbage.
      * @param ship which got affected
      * @return Unit
@@ -115,8 +115,8 @@ class TyphoonEvent(
      * @return Unit
      * */
     private fun reduceAccelAndMaxVel(ship: Ship) {
-        if (ship.orginalAccel == null) {
-            ship.orginalAccel = ship.acceleration
+        if (ship.originalAcceleration == null) {
+            ship.originalAcceleration = ship.acceleration
         }
         if (ship.originalMaxVel == null) {
             ship.originalMaxVel = ship.maxVelocity

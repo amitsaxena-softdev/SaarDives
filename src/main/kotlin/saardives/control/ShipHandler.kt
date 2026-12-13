@@ -397,12 +397,12 @@ class ShipHandler(
         val harborID = ship.targetHarbor?.id ?: 0
         // Creating an ordered garbage type list
         val orderedGarbageType = listOf(GarbageType.PLASTIC, GarbageType.OIL, GarbageType.CHEMICALS)
-        // Checking for allowed garbages
-        val allowedGarbages = ship.targetHarbor?.unloadingStation?.garbagesType.orEmpty()
+        // Checking for allowed garbage types
+        val allowedGarbageTypes = ship.targetHarbor?.unloadingStation?.garbageTypes.orEmpty()
 
-        val allowedGarbagesInOrder = orderedGarbageType.filter { it in allowedGarbages }
+        val allowedGarbageTypesInOrder = orderedGarbageType.filter { it in allowedGarbageTypes }
 
-        for (garbageType in allowedGarbagesInOrder) {
+        for (garbageType in allowedGarbageTypesInOrder) {
             if (ship.garbageCapacity[garbageType] == 0) {
                 val garbageTypeCapacity = ship.maxGarbageCapacity.getValue(garbageType)
                 ship.garbageCapacity[garbageType] = garbageTypeCapacity
@@ -483,9 +483,9 @@ class ShipHandler(
             ship.maxVelocity = ship.originalMaxVel ?: 0
             ship.originalMaxVel = null
         }
-        if (ship.orginalAccel != null) {
-            ship.acceleration = ship.orginalAccel ?: 0
-            ship.orginalAccel = null
+        if (ship.originalAcceleration != null) {
+            ship.acceleration = ship.originalAcceleration ?: 0
+            ship.originalAcceleration = null
         }
         ship.isDamaged = false
     }
@@ -512,7 +512,7 @@ class ShipHandler(
         }
         // Taking the delivery of the ship
         if (corporation.ordered) {
-            recieveDeliveryShip(corporation)
+            receiveDeliveredShip(corporation)
         }
     }
 
@@ -543,7 +543,7 @@ class ShipHandler(
      * @param corporation that has ordered the ship
      * @return Unit
      * */
-    private fun recieveDeliveryShip(corporation: Corporation) {
+    private fun receiveDeliveredShip(corporation: Corporation) {
         if (corporation.shipDeliveryTime > 0) { // Waiting
             corporation.shipDeliveryTime--
         } else {
@@ -566,7 +566,7 @@ class ShipHandler(
             if (newShip != null && buyingTile != null) {
                 newShip.refuelCap = shipProp.refuelingCap
                 newShip.refuelFuel = shipProp.refuelingCap
-                newShip.refuelTim = shipProp.refuelingTime
+                newShip.refuelTime = shipProp.refuelingTime
                 corporation.ships.add(newShip)
                 val tileID = corporation.buyingLocation // Should not be 0
                 Logger.logShipPurchase(0, newShip.id, 0, 0, corporation.id, tileID, false)

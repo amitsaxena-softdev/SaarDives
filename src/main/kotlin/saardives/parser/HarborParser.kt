@@ -181,17 +181,17 @@ class HarborParser(val simulationData: SimulationData) {
     private fun validatesAndCreateUnloadingStation(station: JSONObject?): Result<UnloadingStation>? {
         if (station == null) return null
         val unloadReturn = station.getInt(JsonKeys.UNLOAD_RETURN)
-        val garbagesTypesJSON = station.getJSONArray(JsonKeys.GARBAGE_TYPES)
-        val garbagesTypes = garbagesTypesJSON.map { GarbageType.valueOf(it.toString()) }
+        val garbageTypesJson = station.getJSONArray(JsonKeys.GARBAGE_TYPES)
+        val garbageTypes = garbageTypesJson.map { GarbageType.valueOf(it.toString()) }
 
-        val allowedGarbages = listOf(GarbageType.PLASTIC, GarbageType.OIL, GarbageType.CHEMICALS)
+        val allowedGarbageTypes = listOf(GarbageType.PLASTIC, GarbageType.OIL, GarbageType.CHEMICALS)
 
-        if (garbagesTypes.toSet().size != garbagesTypes.size) {
+        if (garbageTypes.toSet().size != garbageTypes.size) {
             return Result.failure(ParserException("GarbageType contains duplicates"))
         }
 
-        for (garbage in garbagesTypes) {
-            if (garbage !in allowedGarbages) return Result.failure(ParserException("Invalid Garbage $garbage"))
+        for (garbage in garbageTypes) {
+            if (garbage !in allowedGarbageTypes) return Result.failure(ParserException("Invalid Garbage $garbage"))
         }
 
         if (unloadReturn < Constants.MIN_UNLOAD_RETURN || unloadReturn > Constants.MAX_UNLOAD_RETURN) {
@@ -201,7 +201,7 @@ class HarborParser(val simulationData: SimulationData) {
         }
 
         return Result.success(
-            UnloadingStation(unloadReturn, garbagesTypes)
+            UnloadingStation(unloadReturn, garbageTypes)
         )
     }
 

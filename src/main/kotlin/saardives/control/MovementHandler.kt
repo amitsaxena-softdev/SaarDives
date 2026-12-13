@@ -248,7 +248,7 @@ class MovementHandler(
                 targetedShip.refueledBy = ship
 
                 ship.refuelOtherStarted = true
-                ship.refuelWaitingTime = ship.refuelTim
+                ship.refuelWaitingTime = ship.refuelTime
             }
         }
     }
@@ -342,14 +342,14 @@ class MovementHandler(
                 it.corporations.contains(ship.corporation.id)
         }
 
-        val allowedGarbages = unloadHarbors.map { it.unloadingStation?.garbagesType ?: return }.flatten().toSet()
+        val allowedGarbageTypes = unloadHarbors.map { it.unloadingStation?.garbageTypes ?: return }.flatten().toSet()
 
         // Getting the garbage type to be unloaded first
-        val garbagesToUnload = ship.garbageCapacity.filter { it.value == 0 }
+        val fullGarbageTypes = ship.garbageCapacity.filter { it.value == 0 }
         var firstGarbageType: GarbageType = GarbageType.PLASTIC
         for (garbageType in GarbageType.entries) {
-            if (garbageType in garbagesToUnload.keys &&
-                garbageType in allowedGarbages
+            if (garbageType in fullGarbageTypes.keys &&
+                garbageType in allowedGarbageTypes
             ) {
                 firstGarbageType = garbageType
                 break
@@ -357,7 +357,7 @@ class MovementHandler(
         }
 
         val priorityHarbors = unloadHarbors.filter {
-            it.unloadingStation?.garbagesType?.contains(firstGarbageType) ?: return
+            it.unloadingStation?.garbageTypes?.contains(firstGarbageType) ?: return
         }
 
         // Now getting all the tiles from those harbors

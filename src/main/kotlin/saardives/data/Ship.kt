@@ -48,13 +48,13 @@ class Ship(
     var purchasingStarted = false
     var targetHarbor: Harbor? = null // Stores the target harbor
     var isDamaged: Boolean = false
-    var orginalAccel: Int? = null
+    var originalAcceleration: Int? = null
     var originalMaxVel: Int? = null
     var usedVisibilityRange: Int = visibilityRange
 
     // Refueling ships only
     var refuelCap = 0
-    var refuelTim = 0
+    var refuelTime = 0
     var serviceAvailable = true
     var refuelFuel = 0
 
