@@ -26,6 +26,8 @@ Audience: engineers and recruiters looking at the owner's portfolio. The README 
   simulator's command line in a separate JVM (`Simulator.kt`) and checks the log line by line.
   `regression/` holds the tests for fixed bugs.
 - `config/detekt/detekt.yml`: lint rules.
+- `.github/workflows/ci.yml`: CI runs `./gradlew build` on Temurin 17, 21 and 25 for every push to `main` and every
+  pull request; the JDK 17 job adds a coverage summary to the run and uploads the coverage report.
 - `docs/DECISIONS.md`: decision log.
 
 ## Commands

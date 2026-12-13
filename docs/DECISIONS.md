@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 2026-12-13: CI caches Gradle with setup-java
+
+**Decision:** The CI workflow sets up Temurin with `actions/setup-java` and uses its built-in Gradle cache. It does
+not use `gradle/actions/setup-gradle`; from that repository it only uses `wrapper-validation`, which checks that
+`gradle-wrapper.jar` is an official Gradle release.
+
+**Reason:** Since version 6, the caching in `setup-gradle` is a proprietary component, and using it means accepting
+Gradle's terms of use. The cache in `setup-java` is open source and enough for a single-project build. Wrapper
+validation does not use the caching component.
+
+**Rejected alternatives:** `setup-gradle` 6, which would accept those terms on the owner's behalf; staying on
+`setup-gradle` 5, an older major version; no cache, which downloads Gradle and all dependencies on every run.
+
 ## 2026-12-13: Coverage includes the system tests
 
 **Decision:** The JaCoCo report merges the unit tests with the system tests. The system-test harness starts each
