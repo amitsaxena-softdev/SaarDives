@@ -36,7 +36,8 @@ class StormEvent(
      * move it according to the storm direction and speed.
      */
     private fun moveGarbage(oceanMap: OceanMap, tile: Tile) {
-        for (garbage in oceanMap.getGarbageOnTile(tile)) {
+        // Drifting takes the garbage off this tile, so go through a copy of the tile's garbage.
+        for (garbage in oceanMap.getGarbageOnTile(tile).toList()) {
             if (garbage !in affectedGarbage) {
                 DriftingUtil.driftGarbage(oceanMap, garbage, tile, moveDirection, speed)
                 affectedGarbage.add(garbage)
