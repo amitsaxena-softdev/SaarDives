@@ -21,10 +21,11 @@ Audience: engineers and recruiters looking at the owner's portfolio. The README 
 - `src/main/kotlin/saardives/`: `Main.kt` and `CommandLine.kt` (command line), `control/` (simulation phases),
   `data/`, `event/`, `parser/`, `enums/`, `task/`.
 - `src/main/resources/schema/`: JSON Schemas for the input files.
+- `examples/`: the README's example (map, corporations, scenario) and `output.log`, the log it prints in 25 ticks.
 - `src/test/`: unit tests, and in `src/test/resources` the input files that unit and system tests share.
 - `src/systemtest/`: end-to-end tests. `SystemTest.kt` is the harness: each test runs the
   simulator's command line in a separate JVM (`Simulator.kt`) and checks the log line by line.
-  `regression/` holds the tests for fixed bugs.
+  `regression/` holds the tests for fixed bugs, and `ExampleRun.kt` checks the example against `examples/output.log`.
 - `config/detekt/detekt.yml`: lint rules.
 - `.github/workflows/ci.yml`: CI runs `./gradlew build` on Temurin 17, 21 and 25 for every push to `main` and every
   pull request; the JDK 17 job adds a coverage summary to the run and uploads the coverage report.
@@ -39,13 +40,17 @@ Audience: engineers and recruiters looking at the owner's portfolio. The README 
   use `detektMain` and friends: their type resolution reports false positives on Kotlin 2.5.
 - Run: `./gradlew run --args="--map <file> --corporations <file> --scenario <file> --max_ticks <n>"`; add
   `--out <file>` to write the log to a file, or run with `--help` for the options.
+- Rewrite the example's log after an intended log change:
+  ```
+  ./gradlew run -q --args="--map examples/map.json --corporations examples/corporations.json --scenario examples/scenario.json --max_ticks 25" > examples/output.log
+  ```
 
 ## Conventions
 
 - Kotlin official code style, 4-space indentation, lines of at most 120 characters (detekt enforces this).
 - No `@Suppress` annotations, and no compiler warnings: the build treats them as errors.
 - The log format is the contract: system tests compare the output line by line, so any change to a log message
-  needs matching test changes.
+  needs matching test changes, and a new `examples/output.log` if the example's log changes.
 - The JSON Schemas in `src/main/resources/schema` must be strict JSON: json-sKema also reads files with missing or
   trailing commas, so CI checks them with `python3 -m json.tool`.
 - Exit codes: 0 after help or a simulation, 1 if an input file cannot be used, 2 if the command line is wrong.

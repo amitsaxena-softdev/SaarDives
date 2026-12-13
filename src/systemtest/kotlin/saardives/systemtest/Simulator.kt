@@ -54,7 +54,10 @@ object Simulator {
         }
     }
 
-    /** Returns the absolute path of a test input file, given relative to `src/test/resources`. */
+    /**
+     * Returns the absolute path of a test input file, given relative to `src/test/resources`. The files of the
+     * `examples` folder are under `examples/`.
+     */
     fun resource(name: String): String {
         val url = requireNotNull(Simulator::class.java.getResource("/$name")) { "Missing test input: $name" }
         return Path.of(url.toURI()).toString()

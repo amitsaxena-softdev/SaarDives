@@ -14,9 +14,13 @@ repositories {
     mavenCentral()
 }
 
-// The system tests read the same input files as the unit tests.
+// The system tests read the same input files as the unit tests, and the README's example from examples/.
 val systemtest: SourceSet = sourceSets.create("systemtest") {
     resources.setSrcDirs(listOf("src/test/resources"))
+}
+
+tasks.named<ProcessResources>(systemtest.processResourcesTaskName) {
+    from("examples") { into("examples") }
 }
 
 dependencies {

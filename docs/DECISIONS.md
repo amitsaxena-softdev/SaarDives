@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 2026-12-13: The README's example is checked against its recorded log
+
+**Decision:** `examples/` holds a small two-corporation scenario that shows every kind of event, and
+`examples/output.log` is the full log it prints in 25 ticks. The system test `ExampleRun` runs the example and
+compares the output with that file line by line; the build copies `examples/` into the system tests' resources.
+
+**Reason:** The README quotes lines from this log, so a log change that the tests do not notice would make the
+README wrong. A recorded file also lets a reader see a whole run without running anything.
+
+**Rejected alternatives:** Writing the 388 expected lines into the test code like the regression tests, which buries
+the log in Kotlin; pointing the README at test inputs, which were written to test edge cases, not to show the
+simulation.
+
 ## 2026-12-13: Run state belongs to the simulation
 
 **Decision:** The garbage statistics live in a `Statistics` object and the counter for new ship IDs in

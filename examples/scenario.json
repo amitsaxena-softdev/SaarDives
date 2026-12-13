@@ -1,0 +1,87 @@
+{
+    "garbage": [
+        {
+            "id": 1,
+            "type": "OIL",
+            "location": 28,
+            "amount": 900
+        },
+        {
+            "id": 2,
+            "type": "OIL",
+            "location": 34,
+            "amount": 600
+        },
+        {
+            "id": 3,
+            "type": "PLASTIC",
+            "location": 23,
+            "amount": 500
+        },
+        {
+            "id": 4,
+            "type": "PLASTIC",
+            "location": 36,
+            "amount": 800
+        }
+    ],
+    "events": [
+        {
+            "id": 1,
+            "type": "OIL_SPILL",
+            "tick": 2,
+            "location": 33,
+            "radius": 1,
+            "amount": 200
+        },
+        {
+            "id": 2,
+            "type": "STORM",
+            "tick": 3,
+            "location": 23,
+            "radius": 1,
+            "speed": 10,
+            "direction": 0
+        },
+        {
+            "id": 3,
+            "type": "TYPHOON",
+            "tick": 9,
+            "location": 24,
+            "radius": 0,
+            "strength": 4
+        },
+        {
+            "id": 4,
+            "type": "RESTRICTION",
+            "tick": 12,
+            "location": 34,
+            "radius": 1,
+            "duration": 3
+        },
+        {
+            "id": 5,
+            "type": "PIRATE_ATTACK",
+            "tick": 20,
+            "shipID": 4
+        }
+    ],
+    "tasks": [
+        {
+            "id": 1,
+            "type": "EXPLORE",
+            "tick": 1,
+            "shipID": 0,
+            "targetTile": 29,
+            "rewardID": 1,
+            "rewardShipID": 0
+        }
+    ],
+    "rewards": [
+        {
+            "id": 1,
+            "type": "TELESCOPE",
+            "visibilityRange": 2
+        }
+    ]
+}
