@@ -44,8 +44,8 @@ Audience: engineers and recruiters looking at the owner's portfolio. The README 
   `--out <file>` to write the log to a file, or run with `--help` for the options.
 - Jar: `./gradlew jar` builds `build/libs/saardives-<version>.jar`, which runs with `java -jar` and contains the
   libraries and, in `META-INF`, `THIRD-PARTY-NOTICES.txt`.
-- Release: set `version` in `gradle.properties`, merge to `main`, then push the tag:
-  `git tag v<version> && git push origin v<version>`. The release workflow does the rest.
+- Release: set `version` in `gradle.properties` and in the jar name in `README.md`, merge to `main`, then push
+  the tag: `git tag v<version> && git push origin v<version>`. The release workflow does the rest.
 - Rewrite the example's log after an intended log change:
   ```
   ./gradlew run -q --args="--map examples/map.json --corporations examples/corporations.json --scenario examples/scenario.json --max_ticks 25" > examples/output.log
