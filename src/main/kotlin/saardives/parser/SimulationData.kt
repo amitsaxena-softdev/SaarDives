@@ -26,11 +26,8 @@ data class SimulationData(
     val corporations: MutableMap<Int, Corporation> = mutableMapOf()
     val harborTiles: MutableSet<Tile> = mutableSetOf()
 
-    // Some additional fields created by me
+    // Harbors by ID, by tile ID and by corporation ID
     val harbors: MutableMap<Int, Harbor> = mutableMapOf() // From HarborParser
     val tileToHarborMap: MutableMap<Int, Harbor> = mutableMapOf() // From MapParser
     val corpHarbors: MutableMap<Int, MutableList<Harbor>> = mutableMapOf() // From CorpParser
-
-    // Max IDs of the objects
-    // var maxShipID: Int = 0 now moved to Constants
 }

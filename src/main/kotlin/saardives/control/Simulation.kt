@@ -52,14 +52,13 @@ class Simulation(
                 shipHandler.cooperationPhase(corporation)
                 shipHandler.refuelingPhase(corporation)
                 shipHandler.unloadingPhase(corporation)
-                // Adding 2 more phases
                 shipHandler.repairingPhase(corporation)
                 shipHandler.purchasingPhase(corporation)
                 Logger.logFinishAction(corporation.id)
             }
 
             driftHandler.driftGarbage()
-            driftHandler.driftShips() // Add a small cancellation update
+            driftHandler.driftShips()
             eventHandler.updateEvents(currentTick)
             taskHandler.updateTasks(currentTick)
         }

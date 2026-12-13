@@ -63,7 +63,7 @@ object JsonKeys {
     const val RESTRICTION = "RESTRICTION"
     const val TYPHOON = "TYPHOON"
 
-    // From here I've created some extra keys
+    // Harbors and their stations, refueling ships, credits and typhoons
     const val HARBORS = "harbors"
     const val SHIPYARD_STATION = "shipyardStation"
     const val REFUEL_STATION = "refuelingStation"

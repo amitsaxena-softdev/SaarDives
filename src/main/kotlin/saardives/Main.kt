@@ -29,7 +29,6 @@ fun main(args: Array<String>) {
             else -> continue
         }
     }
-    // Building again
     if (map == "" || corporations == "" || scenario == "") {
         exitProcess(1)
     }

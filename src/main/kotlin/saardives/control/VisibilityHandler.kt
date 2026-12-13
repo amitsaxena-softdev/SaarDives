@@ -17,7 +17,7 @@ class VisibilityHandler(
 ) {
     private fun getTilesInShipVisibility(ship: Ship): Set<Tile> {
         val shipTile = oceanMap.getShipTile(ship)
-        // ADDED a small change
+        // Refueling ships see no tiles, so they add nothing to their corporation's view.
         if (ship.type == ShipType.REFUELING) return emptySet()
         val tilesInShipVisibility = oceanMap.getTilesInRadius(shipTile, ship.usedVisibilityRange)
         return tilesInShipVisibility.toSet()

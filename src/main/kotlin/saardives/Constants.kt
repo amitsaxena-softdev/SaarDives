@@ -19,7 +19,7 @@ object Constants {
     const val MIN_OIL_AMOUNT = 0
     const val MAX_OIL_AMOUNT = 1000
 
-    // Some new constants created by me
+    // Value ranges that the parsers accept for harbors, their stations, refueling ships and typhoons
     const val MIN_REPAIR_COST = 100
     const val MAX_REPAIR_COST = 500
     const val MIN_SHIP_COST = 1000
@@ -48,6 +48,7 @@ object Constants {
     const val MAX_TYPHOON_STRENGTH = 4
     const val MIN_STATIONS = 0
     const val MAX_STATIONS = 2
+
     const val HALF = 0.5
     var MAX_SHIP_ID = 0
     const val ONE = 1

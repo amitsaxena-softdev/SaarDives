@@ -244,11 +244,8 @@ class PathFinder(private val oceanMap: OceanMap) {
      * The parent of the neighbour will be the expanded tile.
      */
     private fun expand(tile: Tile, context: Context) {
-        // The neighbours will be inserted in the frontier in order of tile id.
-        // Tiles will be taken out of the queue in insertion order.
-        // This ensures that the correct shortest path is constructed according to the Specification:
-        // "Additionally, in case of multiple shortest paths, on every tile for each next
-        // possible tile on a shortest path the tile with the lowest ID is selected."
+        // Neighbours join the first-in, first-out frontier in order of tile ID. So when several shortest
+        // paths exist, each step of the path found goes to the lowest-ID tile that is still on a shortest path.
         val sortedNeighbouringTiles = oceanMap
             .getNeighbouringTiles(tile)
             .sorted()

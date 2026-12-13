@@ -24,18 +24,18 @@ class Ship(
 ) : Comparable<Ship> {
     // val fuelConsumptionPerTile = fuelConsumption * Constants.TILE_DISTANCE
     var velocity = 0
-    val reward = mutableListOf<RewardType>() // Changed this field to var for damaging
+    val reward = mutableListOf<RewardType>()
     var fuel = maxFuel
     var task: Task? = null
     var behaviour = Behaviour.DEFAULT
     val garbageCapacity = maxGarbageCapacity.toMutableMap()
     var waitingAtHarbor = false
 
-    // Some additional Props for normal ships
+    // Refueling, purchase, repair and typhoon damage state
     var refuelingFromShip = false
     var refuelWaitingTime = -1
-    var refuelingShip: Ship? = null // Now contains the ship to be refueled
-    var refueledBy: Ship? = null // Contains the which from which it'S being refueled
+    var refuelingShip: Ship? = null // Ship that this refueling ship is refueling
+    var refueledBy: Ship? = null // Refueling ship that is refueling this ship
     var goingToPurchase = false
     var refuelingFromStation = false // Will act as a switch for logging
     var targetedShip: Ship? = null // Ship which is being targeted to refuel
@@ -51,7 +51,7 @@ class Ship(
     var originalMaxVel: Int? = null
     var usedVisibilityRange: Int = visibilityRange
 
-    // Some additional attributes for Refueling Ship
+    // Refueling ships only
     var refuelCap = 0
     var refuelTim = 0
     var serviceAvailable = true

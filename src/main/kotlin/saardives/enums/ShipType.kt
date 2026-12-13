@@ -7,5 +7,5 @@ enum class ShipType {
     SCOUTING,
     COORDINATING,
     COLLECTING,
-    REFUELING // Added a new ship type
+    REFUELING
 }

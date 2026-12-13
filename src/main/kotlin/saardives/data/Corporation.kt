@@ -18,7 +18,7 @@ data class Corporation(
     val information = mutableMapOf<Tile, SortedSet<Garbage>>()
     var lastCooperated: Corporation? = null
 
-    // Some additional fields
+    // Ship purchase, refueling and repair state
     var decidedToPurchase = false
     var ordered = false
     var newShipID = 0

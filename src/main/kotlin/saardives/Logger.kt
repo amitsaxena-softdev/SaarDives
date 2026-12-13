@@ -357,7 +357,6 @@ object Logger {
         printer.flush()
     }
 
-    // Some other additional methods
     /**
      * Log Refueling Ship refuels other ship
      * */
