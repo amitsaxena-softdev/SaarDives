@@ -1,0 +1,12 @@
+# Build output and caches
+.gradle/
+.kotlin/
+build/
+
+# IDE and editor settings
+.idea/
+*.iml
+.vscode/
+
+# OS files
+.DS_Store
