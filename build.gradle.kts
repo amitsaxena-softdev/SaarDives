@@ -14,7 +14,10 @@ repositories {
     mavenCentral()
 }
 
-val systemtest: SourceSet = sourceSets.create("systemtest")
+// The system tests read the same input files as the unit tests.
+val systemtest: SourceSet = sourceSets.create("systemtest") {
+    resources.setSrcDirs(listOf("src/test/resources"))
+}
 
 dependencies {
     implementation("io.github.oshai:kotlin-logging-jvm:7.0.0")

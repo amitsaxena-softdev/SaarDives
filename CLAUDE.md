@@ -21,8 +21,8 @@ Audience: engineers and recruiters looking at the owner's portfolio. The README 
 - `src/main/kotlin/saardives/`: `Main.kt` (command line), `control/` (simulation phases),
   `data/`, `event/`, `parser/`, `enums/`, `task/`.
 - `src/main/resources/schema/`: JSON Schemas for the input files.
-- `src/test/`: unit tests and their input files.
-- `src/systemtest/`: end-to-end tests and their input files. `SystemTest.kt` is the harness: each test runs the
+- `src/test/`: unit tests, and in `src/test/resources` the input files that unit and system tests share.
+- `src/systemtest/`: end-to-end tests. `SystemTest.kt` is the harness: each test runs the
   simulator's command line in a separate JVM (`Simulator.kt`) and checks the log line by line.
 - `config/detekt/detekt.yml`: lint rules.
 - `docs/DECISIONS.md`: decision log.

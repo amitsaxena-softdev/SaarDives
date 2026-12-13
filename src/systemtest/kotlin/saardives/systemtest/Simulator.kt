@@ -23,7 +23,7 @@ object Simulator {
     private val classpath = requiredProperty("simulator.classpath")
     private val mainClass = requiredProperty("simulator.mainClass")
 
-    /** Runs the simulator on the given input files, relative to the system-test resources, for [maxTicks]. */
+    /** Runs the simulator on the given input files, relative to `src/test/resources`, for [maxTicks] ticks. */
     fun run(map: String, corporations: String, scenario: String, maxTicks: Int): SimulationResult {
         val output = Files.createTempFile("simulation-", ".log")
         val errors = Files.createTempFile("simulation-", ".err")

@@ -17,13 +17,13 @@ abstract class SystemTest {
     /** What the test checks. */
     abstract val description: String
 
-    /** Map file, relative to the system-test resources. */
+    /** Map file, relative to `src/test/resources`. */
     abstract val map: String
 
-    /** Corporations file, relative to the system-test resources. */
+    /** Corporations file, relative to `src/test/resources`. */
     abstract val corporations: String
 
-    /** Scenario file, relative to the system-test resources. */
+    /** Scenario file, relative to `src/test/resources`. */
     abstract val scenario: String
 
     /** Number of ticks to simulate. */
