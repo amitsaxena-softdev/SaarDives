@@ -23,7 +23,6 @@ class MapParser(private var simulationData: SimulationData) {
     private val tilesMap: MutableMap<Int, Tile> = mutableMapOf()
     private val tileCoordinates: MutableMap<Coordinate, Tile> = mutableMapOf()
     private lateinit var harborParser: HarborParser
-    private val parsedHarborID = emptyList<Int>()
 
     /**
      * Parses the map from the JSON file.
@@ -144,15 +143,9 @@ class MapParser(private var simulationData: SimulationData) {
         // get the drift of the tile
         val (harbor, drift) = validateSpecialTiles(tile).getOrElse { return Result.failure(it) }
 
-        // Getting the harbor ID
-        val harborID = if (harbor) {
-            val id = tile.getInt(JsonKeys.HARBOR_ID)
-            if (id < 0 || id in parsedHarborID) throw ParserException("Harbor ID must be positive or unique.")
-            parsedHarborID.plus(id)
-            id
-        } else {
-            null
-        }
+        // Getting the harbor ID. The schema rejects negative IDs, and crossValidateMapHarbor rejects
+        // a harbor ID that is not listed at this tile, including one that another tile claims.
+        val harborID = if (harbor) tile.getInt(JsonKeys.HARBOR_ID) else null
         // create tile
         return Result.success(
             Tile(

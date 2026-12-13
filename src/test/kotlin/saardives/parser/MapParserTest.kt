@@ -140,6 +140,15 @@ class MapParserTest {
     }
 
     @Test
+    fun testMapParserHarborListedTwice() {
+        val mapParser = MapParser(simulationData)
+        val jsonString = File("src/test/resources/mapFiles/invalidMaps/harborListedTwice.json").readText()
+        val parsingResult = mapParser.parse(jsonString)
+
+        assertTrue(parsingResult.isFailure, "Parsing passes for a harbor that is listed twice!")
+    }
+
+    @Test
     fun testMapParserHarborInvalidGarbage() {
         val mapParser = MapParser(simulationData)
         val jsonString = File("src/test/resources/mapFiles/invalidMaps/invalidGarbage.json").readText()

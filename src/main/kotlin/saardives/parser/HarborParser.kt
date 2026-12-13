@@ -17,8 +17,8 @@ import saardives.enums.GarbageType
  * */
 class HarborParser(val simulationData: SimulationData) {
 
-    private val parsedIDs: List<Int> = emptyList()
-    private val parsedLocations: List<Int> = emptyList()
+    private val parsedIDs = mutableSetOf<Int>()
+    private val parsedLocations = mutableSetOf<Int>()
 
     /**
      * This main method parses the harbor JSON Array completely
@@ -31,8 +31,8 @@ class HarborParser(val simulationData: SimulationData) {
                 val harborObject = validateAndCreateHarbor(harborJSON).getOrElse { return Result.failure(it) }
 
                 simulationData.harbors[harborObject.id] = harborObject // updating the simulation data
-                parsedIDs.plus(harborObject.id) // add the id to the parsedIDs
-                parsedLocations.plus(harborObject.location) // add the location to the parsed Locations
+                parsedIDs.add(harborObject.id) // add the id to the parsedIDs
+                parsedLocations.add(harborObject.location) // add the location to the parsed Locations
             } else {
                 return Result.failure(ParserException("Harbor is not a JSONObject."))
             }
