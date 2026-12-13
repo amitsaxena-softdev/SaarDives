@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import saardives.data.Ship
 import saardives.enums.ShipType
 import saardives.parser.Parser
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 class RefuelingShipTest {
@@ -37,6 +38,39 @@ class RefuelingShipTest {
         assertTrue(
             refuelingShip.refuelFuel > 1000,
             "The refueling ship never refilled its capacity: ${refuelingShip.refuelFuel} left"
+        )
+    }
+
+    @Test
+    fun testShipDoesNotWaitForAnotherCorporationsRefuelingShip() {
+        val simulationData = Parser().parse(
+            listOf(
+                "src/test/resources/mapFiles/smallMap.json",
+                "src/test/resources/corporationFiles/corporations.json",
+                "src/test/resources/scenarioFiles/scenario.json"
+            )
+        ).getOrThrow()
+        val oceanMap = checkNotNull(simulationData.oceanMap)
+
+        // Ship 0 of corporation 0 has a quarter of its fuel left. On its tile waits an idle refueling ship
+        // of corporation 1, which only refuels its own corporation's ships.
+        val shipInNeed = checkNotNull(simulationData.ships[0])
+        shipInNeed.fuel = shipInNeed.maxFuel / 4
+        val startTile = oceanMap.getShipTile(shipInNeed)
+        val otherCorporation = checkNotNull(simulationData.corporations[1])
+        val refuelingShip = Ship(100, ShipType.REFUELING, otherCorporation, 55, 27, 12345, 8, 0, mutableMapOf())
+        refuelingShip.refuelCap = 25000
+        refuelingShip.refuelFuel = 25000
+        refuelingShip.refuelTim = 2
+        otherCorporation.ships.add(refuelingShip)
+        oceanMap.addShip(refuelingShip, startTile)
+
+        Simulation(simulationData, 1)
+
+        assertNotEquals(
+            startTile,
+            oceanMap.getShipTile(shipInNeed),
+            "Ship 0 waited for the refueling ship of another corporation"
         )
     }
 }

@@ -76,9 +76,10 @@ class MovementHandler(
         val isDamaged = ship.behaviour == Behaviour.DAMAGED || ship.isDamaged
         val goingToPurchase = ship.behaviour == Behaviour.PURCHASING
         val busyInRefueling = ship.refuelingShip != null || ship.refueledBy != null
+        // A ship low on fuel waits for an idle refueling ship of its own corporation on its tile.
         val otherRefuelingShips = oceanMap.getShipsOnTile(oceanMap.getShipTile(ship)).any {
             it.id != ship.id && it.type == ShipType.REFUELING &&
-                it.refuelingShip == null
+                it.refuelingShip == null && it.corporation.id == ship.corporation.id
         } && ship.fuel < Constants.HALF * ship.maxFuel
 
         // In case of emergency, the purchasing decision of coordinating ship gets cancelled
