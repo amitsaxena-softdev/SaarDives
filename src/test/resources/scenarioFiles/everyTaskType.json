@@ -1,0 +1,81 @@
+{
+    "garbage": [
+        {
+            "id": 1,
+            "type": "OIL",
+            "location": 28,
+            "amount": 500
+        },
+        {
+            "id": 2,
+            "type": "PLASTIC",
+            "location": 23,
+            "amount": 400
+        },
+        {
+            "id": 3,
+            "type": "OIL",
+            "location": 34,
+            "amount": 300
+        }
+    ],
+    "events": [],
+    "tasks": [
+        {
+            "id": 1,
+            "type": "COLLECT",
+            "tick": 1,
+            "shipID": 2,
+            "targetTile": 34,
+            "rewardID": 1,
+            "rewardShipID": 2
+        },
+        {
+            "id": 2,
+            "type": "FIND",
+            "tick": 1,
+            "shipID": 0,
+            "targetTile": 28,
+            "rewardID": 2,
+            "rewardShipID": 0
+        },
+        {
+            "id": 3,
+            "type": "COOPERATE",
+            "tick": 2,
+            "shipID": 4,
+            "targetTile": 9,
+            "rewardID": 3,
+            "rewardShipID": 4
+        },
+        {
+            "id": 4,
+            "type": "FIND",
+            "tick": 3,
+            "shipID": 1,
+            "targetTile": 36,
+            "rewardID": 4,
+            "rewardShipID": 1
+        }
+    ],
+    "rewards": [
+        {
+            "id": 1,
+            "type": "CONTAINER",
+            "garbageType": "OIL",
+            "capacity": 1000
+        },
+        {
+            "id": 2,
+            "type": "TRACKER"
+        },
+        {
+            "id": 3,
+            "type": "RADIO"
+        },
+        {
+            "id": 4,
+            "type": "TRACKER"
+        }
+    ]
+}
