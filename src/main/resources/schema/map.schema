@@ -8,7 +8,7 @@
                 "$ref": "tile.schema#/$defs/tile"
             },
             "minItems": 1
-        }
+        },
         "harbors": {
             "type": "array",
             "items": {
@@ -19,7 +19,7 @@
 
     },
     "required": [
-        "tiles"
+        "tiles",
         "harbors"
     ],
     "title": "Map",

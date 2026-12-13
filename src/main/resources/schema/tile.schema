@@ -72,19 +72,19 @@
              "required": [
                "id",
                "category",
-               "coordinates",
+               "coordinates"
              ]
            },
            {
             "properties": {
               "category": {
                 "const": "SHALLOW_OCEAN"
-              },
+              }
             },
             "required": [
               "id",
               "category",
-              "coordinates",
+              "coordinates"
             ]
           },
             {
@@ -129,7 +129,7 @@
                },
                 "harbor": {
                   "const": true
-                },
+                }
              },
              "required": [
                "id",
@@ -146,13 +146,13 @@
                 },
                  "harbor": {
                     "const": false
-                 },
+                 }
                  },
                  "required": [
                 "id",
                 "category",
                 "coordinates",
-                "harbor",
+                "harbor"
                  ]
               }
 

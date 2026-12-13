@@ -46,6 +46,8 @@ Audience: engineers and recruiters looking at the owner's portfolio. The README 
 - No `@Suppress` annotations, and no compiler warnings: the build treats them as errors.
 - The log format is the contract: system tests compare the output line by line, so any change to a log message
   needs matching test changes.
+- The JSON Schemas in `src/main/resources/schema` must be strict JSON: json-sKema also reads files with missing or
+  trailing commas, so CI checks them with `python3 -m json.tool`.
 - Exit codes: 0 after help or a simulation, 1 if an input file cannot be used, 2 if the command line is wrong.
   Errors go to standard error as `saardives: <message>`, never as a stack trace.
 - No global mutable state: whatever a run changes belongs to objects that its `Simulation` creates, such as
