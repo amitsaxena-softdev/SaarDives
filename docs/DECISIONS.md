@@ -1,0 +1,64 @@
+# Decisions
+
+Newest first.
+
+## 2026-12-13: Run detekt without type resolution
+
+**Decision:** The build runs the plain `detekt` task over all source sets. Its own Kotlin compiler stays on the
+version detekt was built with, and its JVM target is fixed at 17. On JDK 25 and newer the task is skipped: detekt
+1.23 predates JDK 25, and on Temurin 25 its compiler fails to start because it cannot parse the version string
+`25.0.5.1`. CI lints on JDK 17 and 21.
+
+**Reason:** detekt 1.23.8 is the latest stable release and is built on Kotlin 2.0. With type resolution it cannot
+read the metadata of the Kotlin 2.5 standard library and reports false positives (for example, every line after
+`?: return` as unreachable). The style, complexity, naming and formatting rules work without type resolution.
+
+**Rejected alternatives:** detekt 2.0, which supports Kotlin 2 but is still an alpha; staying on Kotlin 2.0 only
+for the linter; dropping detekt.
+
+## 2026-12-13: Compile for Java 17 on any newer JDK
+
+**Decision:** Kotlin compiles with `jvmTarget` 17 and `-Xjdk-release=17` using the JDK that runs Gradle, instead of
+a Gradle toolchain fixed to JDK 17. Gradle 9.9.4 and Kotlin 2.5.0 support JDK 17 to 25.
+
+**Reason:** Anyone with JDK 17 or newer can build without installing a second JDK, and the tests run on the JDK
+that runs the build, so a CI matrix over JDK 17, 21 and 25 really tests all three.
+
+**Rejected alternatives:** A toolchain fixed to JDK 17, which needs that exact JDK (or an automatic download) and
+runs every test on 17 whatever the CI matrix says.
+
+## 2026-12-13: Run the system tests with an in-repo JUnit harness
+
+**Decision:** The 72 end-to-end tests extend a small `SystemTest` base class in `src/systemtest`. Each test starts
+the simulator's command line in its own JVM, reads standard output and compares it line by line. The tests run in
+parallel as the Gradle task `systemTest`, which `check` and `build` depend on.
+
+**Reason:** The original test runner and its API came from a private Maven server, so nobody else could run the
+tests. A separate process per test matches how that runner worked, tests the real command line, and keeps tests
+independent while the simulator still keeps state in global objects.
+
+**Rejected alternatives:** Committing the runner jar (not ours to publish, and still opaque); running the
+simulation in the test JVM (global state leaks between runs until it is refactored); dropping the system tests.
+
+## 2026-12-13: Fix bugs in place, refactor only behind tests
+
+**Decision:** Fix every verified bug in its own change with a regression test that fails before the fix. Refactor
+moderately: per-run state instead of global singletons, a proper command-line interface, no dead code. Keep the
+existing design of refueling, repair and ship purchases and fix it where it is.
+
+**Reason:** The tests pin down the current behaviour, so every change is safe to review. A rewrite would throw away
+working, tested behaviour.
+
+**Rejected alternatives:** Rewriting the movement and ship-handling code from scratch; leaving known bugs in place.
+
+## 2026-12-13: Project-specific names and a self-contained build
+
+**Decision:** Name the Gradle project and the root package `saardives`, replacing the names the code started
+with. Remove the private Maven server, its credentials and the bundled test-runner jar, so the project builds with
+nothing but a JDK.
+
+**Reason:** Strangers must be able to clone, build and test the project, and the names should describe it.
+
+**Rejected alternatives:** Keeping the original namespace and build setup, which only worked in the environment the
+code was written for; a reverse-domain package such as `io.github.<user>.saardives`, which is longer and buys
+nothing for an application that is not published as a library.

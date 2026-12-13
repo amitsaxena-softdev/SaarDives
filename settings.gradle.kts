@@ -4,5 +4,5 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
-rootProject.name = "referenz-implementation"
 
+rootProject.name = "saardives"

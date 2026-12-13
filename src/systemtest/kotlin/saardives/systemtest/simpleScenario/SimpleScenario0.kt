@@ -1,0 +1,71 @@
+package saardives.systemtest.simpleScenario
+
+import saardives.systemtest.SystemTest
+
+/**
+ * Simple Scenario Test
+ */
+class SimpleScenario0 : SystemTest() {
+    override val description = "Simple Scenario Test till tick 0"
+
+    override val name = "Simple Test 0"
+
+    override val map = "mapFiles/worldMap.json"
+    override val corporations = "corporationFiles/smallCorp.json"
+    override val scenario = "scenarioFiles/simpleScenario.json"
+
+    override val maxTicks = 1
+
+    override fun run() {
+        val filenames = listOf(map, corporations, scenario)
+
+        filenames.forEach {
+            assertNextLine(
+                "Initialization Info: " +
+                    "${it.split("/").last()} successfully parsed and validated."
+            )
+        }
+
+        assertNextLine("Simulation Info: Simulation started.")
+
+        assertNextLine("Simulation Info: Tick 0 started.")
+        manageCorpActions(0)
+        assertNextLine("Simulation Info: Simulation ended.")
+        assertNextLine("Simulation Info: Simulation statistics are calculated.")
+        assertNextLine("Simulation Statistics: Corporation 0 collected 0 of garbage.")
+        assertNextLine("Simulation Statistics: Total amount of plastic collected: 0.")
+        assertNextLine("Simulation Statistics: Total amount of oil collected: 0.")
+        assertNextLine("Simulation Statistics: Total amount of chemicals collected: 0.")
+        assertNextLine("Simulation Statistics: Total amount of garbage still in the ocean: 1100.")
+
+        assertEnd()
+    }
+
+    private fun manageCorpActions(tick: Int) {
+        assertNextLine("Corporation Action: Corporation 0 is starting to move its ships.")
+        moveShips(tick)
+        assertNextLine("Corporation Action: Corporation 0 is starting to collect garbage.")
+        assertNextLine("Corporation Action: Corporation 0 is starting to cooperate with other corporations.")
+        assertNextLine("Corporation Action: Corporation 0 is starting to refuel.")
+        purchaseShip(tick)
+        assertNextLine("Corporation Action: Corporation 0 finished its actions.")
+    }
+
+    private fun moveShips(tick: Int) {
+        when (tick) {
+            0 -> {
+                assertNextLine("Ship Movement: Ship 0 moved with speed 25 to tile 12.")
+                assertNextLine("Ship Movement: Ship 1 moved with speed 10 to tile 52.")
+                assertNextLine("Ship Movement: Ship 4 moved with speed 15 to tile 59.")
+            }
+        }
+    }
+
+    private fun purchaseShip(tick: Int) {
+        when (tick) {
+            0 -> {
+                assertNextLine("Purchase: Ship 1 ordered a refueling ship with id 5 at harbor 1 for 1234 credits.")
+            }
+        }
+    }
+}

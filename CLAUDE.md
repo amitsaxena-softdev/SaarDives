@@ -1,0 +1,45 @@
+# SaarDives
+
+Command-line ocean-cleanup simulation in Kotlin. It reads a hex-tile ocean map, the corporations with their
+ships, and a scenario of events and tasks (JSON files checked against JSON Schemas), simulates tick by tick and
+prints a deterministic log that ends in statistics.
+
+Audience: engineers and recruiters looking at the owner's portfolio. The README is written for them.
+
+## Stack
+
+- Kotlin 2.5.0 on the JVM, compiled for Java 17 (`jvmTarget` 17 and `-Xjdk-release=17`) by whichever JDK 17 or
+  newer runs Gradle; builds and tests are checked on JDK 17, 21 and 25.
+- Gradle 9.9.4 wrapper with a pinned distribution checksum.
+- Libraries: org.json and json-sKema (JSON parsing and schema validation), kotlin-logging with
+  slf4j-simple.
+- Quality: kotlin-test (JUnit 5), detekt 1.23.8 with detekt-formatting (without type resolution, see
+  `docs/DECISIONS.md`), JaCoCo.
+
+## Structure
+
+- `src/main/kotlin/saardives/`: `Main.kt` (command line), `control/` (simulation phases),
+  `data/`, `event/`, `parser/`, `enums/`, `task/`.
+- `src/main/resources/schema/`: JSON Schemas for the input files.
+- `src/test/`: unit tests, and in `src/test/resources` the input files that unit and system tests share.
+- `src/systemtest/`: end-to-end tests. `SystemTest.kt` is the harness: each test runs the
+  simulator's command line in a separate JVM (`Simulator.kt`) and checks the log line by line.
+- `config/detekt/detekt.yml`: lint rules.
+- `docs/DECISIONS.md`: decision log.
+
+## Commands
+
+- Everything (compile, unit and system tests, detekt, jar): `./gradlew build`
+- Unit tests: `./gradlew test`; system tests: `./gradlew systemTest`, one test: `--tests '*RefuelSimple3'`
+- Lint: `./gradlew detekt` (all source sets; skipped on JDK 25 and newer, where detekt 1.23 cannot start). Do not
+  use `detektMain` and friends: their type resolution reports false positives on Kotlin 2.5.
+- Run: `./gradlew run --args="--map <file> --corporations <file> --scenario <file> --max_ticks <n>"`
+
+## Conventions
+
+- Kotlin official code style, 4-space indentation, lines of at most 120 characters (detekt enforces this).
+- No `@Suppress` annotations.
+- The log format is the contract: system tests compare the output line by line, so any change to a log message
+  needs matching test changes.
+- Names, packages and comments are project-specific; the project's background is described only in the README.
+- Every bug fix comes with a regression test.
