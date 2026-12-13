@@ -2,56 +2,45 @@ package saardives
 
 import saardives.control.Simulation
 import saardives.parser.Parser
+import java.io.FileNotFoundException
 import kotlin.system.exitProcess
 
+private const val EXIT_FILE_PROBLEM = 1
+private const val EXIT_USAGE = 2
+
 /**
- * Main class
+ * Runs the simulator from the command line; `--help` describes the options.
+ * Exits with 0 after a simulation, 1 if an input file is invalid or the log file cannot be written,
+ * and 2 if the command line is wrong.
  */
 fun main(args: Array<String>) {
-    lateinit var map: String
-    lateinit var corporations: String
-    lateinit var scenario: String
-
-    var ticks: Int? = null
-
-    if ("--help" in args) {
-        help()
+    val options = try {
+        CommandLine.parse(args.toList())
+    } catch (e: UsageException) {
+        fail(EXIT_USAGE, "${e.message}\nRun with --help to see the options.")
     }
-
-    val pa = args.filter { it != "--help" }.zipWithNext()
-    for (pair in pa) {
-        when (pair.first) {
-            "--map" -> map = pair.second
-            "--corporations" -> corporations = pair.second
-            "--scenario" -> scenario = pair.second
-            "--max_ticks" -> ticks = pair.second.toInt()
-            "--out" -> Logger.setFilePath(pair.second)
-            else -> continue
-        }
-    }
-    if (map == "" || corporations == "" || scenario == "") {
-        exitProcess(1)
-    }
-    simulation(map, corporations, scenario, ticks ?: 0)
-}
-
-/**
- * Help!
- */
-private fun help() {
-    Logger.printer.println("HELP!!!")
-    return
-}
-
-/**
- * parse the map, corporations, and scenario, and start the simulation.
- */
-private fun simulation(map: String, corporations: String, scenario: String, ticks: Int) {
-    val parser = Parser()
-    val simulationDataRes = parser.parse(listOf(map, corporations, scenario))
-    if (simulationDataRes.isFailure) {
+    if (options == null) {
+        println(CommandLine.usage)
         return
     }
-    val simulationData = simulationDataRes.getOrThrow()
-    Simulation(simulationData, ticks)
+
+    options.out?.let { path ->
+        try {
+            Logger.setFilePath(path)
+        } catch (e: FileNotFoundException) {
+            // The message is the path followed by the reason, such as "(No such file or directory)".
+            fail(EXIT_FILE_PROBLEM, "cannot write the log to ${e.message}")
+        }
+    }
+    val simulationData = Parser().parse(listOf(options.map, options.corporations, options.scenario))
+        .getOrElse { fail(EXIT_FILE_PROBLEM, it.message.orEmpty()) }
+    Simulation(simulationData, options.maxTicks)
+}
+
+/**
+ * Prints [message] to standard error and exits with [exitCode].
+ */
+private fun fail(exitCode: Int, message: String): Nothing {
+    System.err.println("saardives: $message")
+    exitProcess(exitCode)
 }

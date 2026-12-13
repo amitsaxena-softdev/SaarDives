@@ -23,7 +23,6 @@ class MapParser(private var simulationData: SimulationData) {
     private val tilesMap: MutableMap<Int, Tile> = mutableMapOf()
     private val tileCoordinates: MutableMap<Coordinate, Tile> = mutableMapOf()
     private lateinit var harborParser: HarborParser
-    private val parsedHarborID = emptyList<Int>()
 
     /**
      * Parses the map from the JSON file.
@@ -53,7 +52,7 @@ class MapParser(private var simulationData: SimulationData) {
         harborParser.parseHarbors(harborsJSONArray).onFailure { return Result.failure(it) }
 
         // Cross validation from map to harbor
-        crossValidateMapHarbor()
+        crossValidateMapHarbor().onFailure { return Result.failure(it) }
 
         simulationData.oceanMap = OceanMap(tileCoordinates)
         for (harbor in simulationData.harbors.values) {
@@ -64,16 +63,17 @@ class MapParser(private var simulationData: SimulationData) {
     }
 
     /**
-     * This helper function cross validates the harbor tiles from ["tiles"] field to ["harbors"] field
-     * @param harborTiles as MutableSet<Tile>
-     * @param harborMap as MutableMap<Int, Harbor>
+     * This helper function cross validates the harbor tiles from ["tiles"] field to ["harbors"] field:
+     * every harbor tile's harbor must be listed with that tile as its location.
      * @return result as success or failure
      * */
     private fun crossValidateMapHarbor(): Result<Unit> {
         simulationData.harborTiles.forEach { tile ->
             val harbor = simulationData.harbors[tile.harborID]
             if (harbor == null || tile.id != harbor.location || tile.harborID != harbor.id) {
-                return Result.failure(ParserException("Harbor ${tile.harborID ?: ""} does not exist"))
+                return Result.failure(
+                    ParserException("Tile ${tile.id} claims harbor ${tile.harborID}, which is not listed at that tile.")
+                )
             }
         }
         return Result.success(Unit)
@@ -143,15 +143,9 @@ class MapParser(private var simulationData: SimulationData) {
         // get the drift of the tile
         val (harbor, drift) = validateSpecialTiles(tile).getOrElse { return Result.failure(it) }
 
-        // Getting the harbor ID
-        val harborID = if (harbor) {
-            val id = tile.getInt(JsonKeys.HARBOR_ID)
-            if (id < 0 || id in parsedHarborID) throw ParserException("Harbor ID must be positive or unique.")
-            parsedHarborID.plus(id)
-            id
-        } else {
-            null
-        }
+        // Getting the harbor ID. The schema rejects negative IDs, and crossValidateMapHarbor rejects
+        // a harbor ID that is not listed at this tile, including one that another tile claims.
+        val harborID = if (harbor) tile.getInt(JsonKeys.HARBOR_ID) else null
         // create tile
         return Result.success(
             Tile(

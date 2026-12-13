@@ -9,6 +9,7 @@ import kotlin.test.fail
  *
  * A test names its input files and a tick limit. The harness runs the simulator on them in a separate JVM, the
  * same way a user would, and [run] then checks the printed log line by line with [assertNextLine] and [assertEnd].
+ * Finally the harness checks the exit code against [expectedExitCode].
  */
 abstract class SystemTest {
     /** Short name, shown in failure messages. */
@@ -29,13 +30,16 @@ abstract class SystemTest {
     /** Number of ticks to simulate. */
     abstract val maxTicks: Int
 
+    /** Exit code of the simulator: 0 after a simulation, 1 if an input file is invalid. */
+    open val expectedExitCode = 0
+
     private var log: List<String> = emptyList()
     private var linesRead = 0
 
     /** Checks the simulator's log with [assertNextLine] and [assertEnd]. */
     abstract fun run()
 
-    /** Runs the simulator on this test's input and checks the log with [run]. */
+    /** Runs the simulator on this test's input, checks the log with [run] and then the exit code. */
     @Test
     fun simulationLog() {
         val result = Simulator.run(map, corporations, scenario, maxTicks)
@@ -44,12 +48,13 @@ abstract class SystemTest {
         try {
             run()
         } catch (failure: AssertionError) {
-            if (result.exitCode == 0) throw failure
+            if (result.exitCode == expectedExitCode) throw failure
             throw AssertionError(
                 "${failure.message.orEmpty()}\nThe simulator exited with code ${result.exitCode}:\n${result.errors}",
                 failure
             )
         }
+        assertEquals(expectedExitCode, result.exitCode, "$name: exit code; error output:\n${result.errors}")
     }
 
     /** Checks that the next line of the log is exactly [expected]. */

@@ -24,17 +24,23 @@ object Simulator {
     private val mainClass = requiredProperty("simulator.mainClass")
 
     /** Runs the simulator on the given input files, relative to `src/test/resources`, for [maxTicks] ticks. */
-    fun run(map: String, corporations: String, scenario: String, maxTicks: Int): SimulationResult {
+    fun run(map: String, corporations: String, scenario: String, maxTicks: Int): SimulationResult =
+        runCommand(
+            listOf(
+                "--map" to resource(map),
+                "--corporations" to resource(corporations),
+                "--scenario" to resource(scenario),
+                "--max_ticks" to maxTicks.toString(),
+            ).flatMap { it.toList() }
+        )
+
+    /** Runs the simulator's command line with exactly these [arguments]. */
+    fun runCommand(arguments: List<String>): SimulationResult {
         val output = Files.createTempFile("simulation-", ".log")
         val errors = Files.createTempFile("simulation-", ".err")
         try {
-            val process = ProcessBuilder(
-                javaExecutable, "-cp", classpath, mainClass,
-                "--map", resource(map),
-                "--corporations", resource(corporations),
-                "--scenario", resource(scenario),
-                "--max_ticks", maxTicks.toString()
-            ).redirectOutput(output.toFile()).redirectError(errors.toFile()).start()
+            val process = ProcessBuilder(listOf(javaExecutable, "-cp", classpath, mainClass) + arguments)
+                .redirectOutput(output.toFile()).redirectError(errors.toFile()).start()
             if (!process.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
                 process.destroyForcibly()
                 fail("The simulator did not finish within $TIMEOUT_SECONDS seconds")
@@ -46,7 +52,8 @@ object Simulator {
         }
     }
 
-    private fun resource(name: String): String {
+    /** Returns the absolute path of a test input file, given relative to `src/test/resources`. */
+    fun resource(name: String): String {
         val url = requireNotNull(Simulator::class.java.getResource("/$name")) { "Missing test input: $name" }
         return Path.of(url.toURI()).toString()
     }

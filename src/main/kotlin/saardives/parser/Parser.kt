@@ -1,8 +1,10 @@
 package saardives.parser
 
-import io.github.oshai.kotlinlogging.KotlinLogging
+import com.github.erosb.jsonsKema.JsonParseException
+import org.json.JSONException
 import saardives.Logger
 import java.io.File
+import java.io.IOException
 
 /**
  * The Parser class collects all the parsing logic
@@ -13,41 +15,41 @@ class Parser {
     private val simulationData = SimulationData()
 
     /**
-     * Parses the input files
+     * Parses the map, corporations and scenario files in this order and logs the result for each file.
+     * Stops at the first file that cannot be read or is invalid; the failure says which file and why.
      */
     fun parse(filenames: List<String>): Result<SimulationData> {
         require(filenames.size == 3) { "There should be 3 filenames" }
 
-        val mapJsonString = File(filenames[0]).readText()
-        val corpJsonString = File(filenames[1]).readText()
-        val scenarioJsonString = File(filenames[2]).readText()
-        val kotlinLogger = KotlinLogging.logger("Parser")
-
-        // Map
-        parseMap(mapJsonString).onFailure {
-            Logger.logParsingResult(false, File(filenames[0]).name)
-            kotlinLogger.error { it.message }
-            return Result.failure(it)
+        val parsers = listOf(::parseMap, ::parseCorporation, ::parseScenario)
+        for ((filename, parseFile) in filenames.zip(parsers)) {
+            val file = File(filename)
+            val result = readAndParse(file, parseFile)
+            Logger.logParsingResult(result.isSuccess, file.name)
+            result.onFailure { return Result.failure(it) }
         }
-        Logger.logParsingResult(true, File(filenames[0]).name)
-
-        // Corporation
-        parseCorporation(corpJsonString).onFailure {
-            Logger.logParsingResult(false, File(filenames[1]).name)
-            kotlinLogger.error { it.message }
-            return Result.failure(it)
-        }
-        Logger.logParsingResult(true, File(filenames[1]).name)
-
-        // Events and Tasks / Scenario
-        parseScenario(scenarioJsonString).onFailure {
-            kotlinLogger.error { it.message }
-            Logger.logParsingResult(false, File(filenames[2]).name)
-            return Result.failure(it)
-        }
-        Logger.logParsingResult(true, File(filenames[2]).name)
-
         return Result.success(simulationData)
+    }
+
+    /**
+     * Reads the file and parses its content, turning unreadable files and malformed JSON into failures.
+     */
+    private fun readAndParse(file: File, parseFile: (String) -> Result<Unit>): Result<Unit> {
+        val content = try {
+            file.readText()
+        } catch (e: IOException) {
+            // The message is the path followed by the reason, such as "(No such file or directory)".
+            return Result.failure(ParserException("cannot read ${e.message}", e))
+        }
+        val failure = try {
+            parseFile(content).exceptionOrNull() ?: return Result.success(Unit)
+        } catch (e: JsonParseException) {
+            val location = "line ${e.location.lineNumber}, character ${e.location.position}"
+            ParserException("not valid JSON (${e.message} at $location)", e)
+        } catch (e: JSONException) {
+            ParserException("unexpected content (${e.message})", e)
+        }
+        return Result.failure(ParserException("${file.name}: ${failure.message}", failure))
     }
 
     /**
