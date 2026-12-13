@@ -122,7 +122,7 @@ are in [docs/DECISIONS.md](docs/DECISIONS.md). The main ones:
 - **The log is the contract.** A run is deterministic, so the 88 system tests run the real command line and compare
   the whole log line by line, or the exit code and error message. Each test starts the simulator in its own JVM, so
   no state carries over between tests, and JUnit runs them in parallel: on an 8-core laptop the suite takes about
-  45 seconds instead of about 6 minutes.
+  50 seconds instead of about 90 seconds one after another.
 - **Two layers of input checks.** A JSON Schema checks each file's shape; the parsers then check what a schema
   cannot see, such as a ship's position on the map or a harbor claimed by the wrong corporation. Errors point to
   the place:
