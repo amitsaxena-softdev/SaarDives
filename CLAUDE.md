@@ -10,7 +10,7 @@ Audience: engineers and recruiters looking at the owner's portfolio. The README 
 
 - Kotlin 1.9.24 on the JVM, compiled for JDK 17 (Gradle toolchain).
 - Gradle 8.10.2 wrapper. It only runs on JDK 17 for now; set `JAVA_HOME` to a JDK 17.
-- Libraries: kotlinx-serialization-json, org.json and json-sKema (schema validation), kotlin-logging with
+- Libraries: org.json and json-sKema (JSON parsing and schema validation), kotlin-logging with
   slf4j-simple.
 - Quality: kotlin-test (JUnit 5), detekt with detekt-formatting, JaCoCo.
 

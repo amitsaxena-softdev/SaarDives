@@ -1,6 +1,5 @@
 plugins {
     kotlin("jvm") version "1.9.24"
-    kotlin("plugin.serialization") version "1.9.24"
     id("io.gitlab.arturbosch.detekt").version("1.23.7")
     jacoco
     application
@@ -38,24 +37,17 @@ dependencies {
     implementation("io.github.oshai:kotlin-logging-jvm:7.0.0")
     implementation("org.slf4j:slf4j-simple:2.0.7")
     implementation("org.slf4j:slf4j-api:2.0.7")
-    implementation("org.jetbrains.kotlin:kotlin-stdlib")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
 
     // Detekt
     val version = "1.23.7"
     detektPlugins("io.gitlab.arturbosch.detekt:detekt-formatting:$version")
 
-    // CLI
-    implementation("org.jetbrains.kotlinx:kotlinx-cli:0.3.6")
-
     // JSON
     implementation("org.json:json:20240303")
     implementation("com.github.erosb:json-sKema:0.16.0")
-    
+
     // Testing
     testImplementation(kotlin("test"))
-    testImplementation("org.mockito:mockito-core:5.13.0")
-    testImplementation("org.mockito.kotlin:mockito-kotlin:5.4.0")
 
     // System Tests
     "systemtestImplementation"(kotlin("test-junit5"))
