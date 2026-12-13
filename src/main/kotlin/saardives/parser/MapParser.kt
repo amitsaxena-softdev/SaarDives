@@ -53,7 +53,7 @@ class MapParser(private var simulationData: SimulationData) {
         harborParser.parseHarbors(harborsJSONArray).onFailure { return Result.failure(it) }
 
         // Cross validation from map to harbor
-        crossValidateMapHarbor()
+        crossValidateMapHarbor().onFailure { return Result.failure(it) }
 
         simulationData.oceanMap = OceanMap(tileCoordinates)
         for (harbor in simulationData.harbors.values) {
@@ -64,16 +64,17 @@ class MapParser(private var simulationData: SimulationData) {
     }
 
     /**
-     * This helper function cross validates the harbor tiles from ["tiles"] field to ["harbors"] field
-     * @param harborTiles as MutableSet<Tile>
-     * @param harborMap as MutableMap<Int, Harbor>
+     * This helper function cross validates the harbor tiles from ["tiles"] field to ["harbors"] field:
+     * every harbor tile's harbor must be listed with that tile as its location.
      * @return result as success or failure
      * */
     private fun crossValidateMapHarbor(): Result<Unit> {
         simulationData.harborTiles.forEach { tile ->
             val harbor = simulationData.harbors[tile.harborID]
             if (harbor == null || tile.id != harbor.location || tile.harborID != harbor.id) {
-                return Result.failure(ParserException("Harbor ${tile.harborID ?: ""} does not exist"))
+                return Result.failure(
+                    ParserException("Tile ${tile.id} claims harbor ${tile.harborID}, which is not listed at that tile.")
+                )
             }
         }
         return Result.success(Unit)
