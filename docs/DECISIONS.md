@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 2026-12-13: Coverage includes the system tests
+
+**Decision:** The JaCoCo report merges the unit tests with the system tests. The system-test harness starts each
+simulator JVM with the same JaCoCo agent as the test JVM, and the agents append to one execution data file.
+
+**Reason:** The system tests check most of the behaviour, but they run the simulator in child JVMs, which the
+default setup does not measure. Without them the report understates what is tested, and `main` showed as never
+run.
+
+**Rejected alternatives:** Running the simulator inside the test JVM for coverage, which would let global state
+leak between tests; reporting the unit tests only.
+
 ## 2026-12-13: Command-line errors and exit codes
 
 **Decision:** The simulator checks its command line before it reads any file. `--map`, `--corporations`,

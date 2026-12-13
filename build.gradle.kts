@@ -57,16 +57,8 @@ tasks.withType<Test>().configureEach {
     }
 }
 
-tasks.test {
-    finalizedBy(tasks.jacocoTestReport)
-}
-
 jacoco {
     toolVersion = "0.8.16"
-}
-
-tasks.jacocoTestReport {
-    dependsOn(tasks.test)
 }
 
 val systemTest = tasks.register<Test>("systemTest") {
@@ -76,15 +68,18 @@ val systemTest = tasks.register<Test>("systemTest") {
     classpath = systemtest.runtimeClasspath
     shouldRunAfter(tasks.test)
 
-    // Each test starts the simulator in its own JVM, so it needs the simulator's classpath and main class.
+    // Each test starts the simulator in its own JVM, so it needs the simulator's classpath and main class. That JVM
+    // also gets this task's coverage agent, which appends to the same execution data file as the other JVMs.
     val simulatorClasspath = sourceSets.main.get().runtimeClasspath
     val simulatorMainClass = application.mainClass
+    val coverage = extensions.getByType<JacocoTaskExtension>()
     inputs.files(simulatorClasspath).withPropertyName("simulatorClasspath").withNormalizer(ClasspathNormalizer::class)
     jvmArgumentProviders.add(
         CommandLineArgumentProvider {
             listOf(
                 "-Dsimulator.classpath=${simulatorClasspath.asPath}",
                 "-Dsimulator.mainClass=${simulatorMainClass.get()}",
+                "-Dsimulator.jvmArg=${coverage.asJvmArg}",
             )
         }
     )
@@ -132,6 +127,19 @@ val detectSuppressions = tasks.register("detectSuppressions") {
 
 tasks.check {
     dependsOn(systemTest, detectSuppressions)
+}
+
+// One coverage report for the unit and the system tests; `build` writes it to build/reports/jacoco/test.
+tasks.jacocoTestReport {
+    dependsOn(tasks.test, systemTest)
+    executionData(fileTree(layout.buildDirectory).include("jacoco/test.exec", "jacoco/systemTest.exec"))
+    reports {
+        csv.required = true
+    }
+}
+
+tasks.build {
+    dependsOn(tasks.jacocoTestReport)
 }
 
 tasks.jar {

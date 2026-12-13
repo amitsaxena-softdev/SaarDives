@@ -30,7 +30,8 @@ Audience: engineers and recruiters looking at the owner's portfolio. The README 
 
 ## Commands
 
-- Everything (compile, unit and system tests, detekt, jar): `./gradlew build`
+- Everything (compile, unit and system tests, detekt, jar, coverage report): `./gradlew build`. The JaCoCo report
+  in `build/reports/jacoco/test` counts both kinds of tests: the system tests hand the agent to the simulator JVMs.
 - Unit tests: `./gradlew test`; system tests: `./gradlew systemTest`, one test: `--tests '*RefuelSimple3'`
 - Lint: `./gradlew detekt` (all source sets; skipped on JDK 25 and newer, where detekt 1.23 cannot start). Do not
   use `detektMain` and friends: their type resolution reports false positives on Kotlin 2.5.
