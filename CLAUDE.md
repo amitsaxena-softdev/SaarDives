@@ -10,9 +10,11 @@ Audience: engineers and recruiters looking at the owner's portfolio. The README 
 
 - Kotlin 2.5.0 on the JVM, compiled for Java 17 (`jvmTarget` 17 and `-Xjdk-release=17`) by whichever JDK 17 or
   newer runs Gradle; builds and tests are checked on JDK 17, 21 and 25.
-- Gradle 9.9.4 wrapper with a pinned distribution checksum.
-- Libraries: org.json and json-sKema (JSON parsing and schema validation), nothing else at run time. There is no
-  logging library: `Logger.kt` prints the simulation log and `Main.kt` prints errors to standard error.
+- Gradle 9.9.4 wrapper with a pinned distribution checksum. It stays on Gradle 9 while the build uses detekt 1.23,
+  whose plugin calls Gradle methods that Gradle 10 removes (see `docs/DECISIONS.md`).
+- Libraries: org.json and json-sKema (JSON parsing and schema validation); at run time json-sKema also brings
+  jmail and snakeyaml, and the Kotlin standard library brings JetBrains annotations. There is no logging library:
+  `Logger.kt` prints the simulation log and `Main.kt` prints errors to standard error.
 - Quality: kotlin-test (JUnit 5), detekt 1.23.8 with detekt-formatting (without type resolution, see
   `docs/DECISIONS.md`), JaCoCo.
 
@@ -44,8 +46,8 @@ Audience: engineers and recruiters looking at the owner's portfolio. The README 
   `--out <file>` to write the log to a file, or run with `--help` for the options.
 - Jar: `./gradlew jar` builds `build/libs/saardives-<version>.jar`, which runs with `java -jar` and contains the
   libraries and, in `META-INF`, `THIRD-PARTY-NOTICES.txt`.
-- Release: set `version` in `gradle.properties`, merge to `main`, then push the tag:
-  `git tag v<version> && git push origin v<version>`. The release workflow does the rest.
+- Release: set `version` in `gradle.properties` and in the jar name in `README.md`, merge to `main`, then push
+  the tag: `git tag v<version> && git push origin v<version>`. The release workflow does the rest.
 - Rewrite the example's log after an intended log change:
   ```
   ./gradlew run -q --args="--map examples/map.json --corporations examples/corporations.json --scenario examples/scenario.json --max_ticks 25" > examples/output.log

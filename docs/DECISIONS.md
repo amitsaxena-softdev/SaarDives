@@ -153,6 +153,11 @@ version detekt was built with, and its JVM target is fixed at 17. On JDK 25 and 
 1.23 predates JDK 25, and on Temurin 25 its compiler fails to start because it cannot parse the version string
 `25.0.5.1`. CI lints on JDK 17 and 21.
 
+The detekt 1.23 Gradle plugin also calls two Gradle methods that Gradle 9 deprecates
+(`ReportingExtension.file(String)` and `Configuration.setVisible(boolean)`), so every build ends with a note about
+deprecated features. Gradle 10 is set to remove the first, so the build stays on Gradle 9. When detekt 2.0 is
+stable, check whether it lifts these three limits.
+
 **Reason:** detekt 1.23.8 is the latest stable release and is built on Kotlin 2.0. With type resolution it cannot
 read the metadata of the Kotlin 2.5 standard library and reports false positives (for example, every line after
 `?: return` as unreachable). The style, complexity, naming and formatting rules work without type resolution.
