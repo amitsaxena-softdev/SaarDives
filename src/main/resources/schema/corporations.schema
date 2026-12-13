@@ -20,7 +20,7 @@
       },
       "required": [
         "corporations",
-        "ships",
+        "ships"
       ],
       "title": "Corporations",
       "type": "object"

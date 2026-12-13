@@ -1,12 +1,5 @@
 package saardives.parser
 
-import com.github.erosb.jsonsKema.FormatValidationPolicy
-import com.github.erosb.jsonsKema.JsonParser
-import com.github.erosb.jsonsKema.JsonValue
-import com.github.erosb.jsonsKema.SchemaLoader
-import com.github.erosb.jsonsKema.ValidationFailure
-import com.github.erosb.jsonsKema.Validator
-import com.github.erosb.jsonsKema.ValidatorConfig
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -38,19 +31,17 @@ class CorporationParser(private val jsonString: String, private var simulationDa
      * Parses the config
      * @return if config is valid or not
      */
-    internal fun parse(): Result<Unit> {
-        val schema = SchemaLoader.forURL("classpath://schema/corporations.schema").load()
+    internal fun parse(): Result<Unit> =
+        validateAgainstSchema("corporations.schema", jsonString).fold(
+            onSuccess = { parseCorporationsAndShips() },
+            onFailure = { Result.failure(it) }
+        )
 
-        // validate schema
-        val validator = Validator.create(schema, ValidatorConfig(FormatValidationPolicy.ALWAYS))
-
+    /**
+     * Parses the corporations and their ships from the file, which matches its schema, and checks them.
+     */
+    private fun parseCorporationsAndShips(): Result<Unit> {
         try {
-            val jsonInstance: JsonValue = JsonParser(jsonString).parse()
-            val failure: ValidationFailure? = validator.validate(jsonInstance)
-            require(failure == null) { "Corp JSON doesn't match the schema" }
-            /*if (failure != null) {
-                return Result.failure(ParserException(failure.message))
-            }*/
             val json = JSONObject(jsonString)
 
             // parse corps

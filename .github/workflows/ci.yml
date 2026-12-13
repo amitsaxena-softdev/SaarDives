@@ -40,6 +40,11 @@ jobs:
       - name: Build, test, lint and measure coverage
         run: ./gradlew build
 
+      # The schema library also reads broken JSON, so check the schemas with a strict parser.
+      - name: Check that the JSON Schemas are valid JSON
+        if: matrix.java == '17'
+        run: for schema in src/main/resources/schema/*.schema; do python3 -m json.tool "$schema" > /dev/null || exit 1; done
+
       - name: Summarize coverage
         if: matrix.java == '17'
         env:

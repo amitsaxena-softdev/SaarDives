@@ -136,7 +136,7 @@
             "radius",
             "strength"
           ]
-        },
+        }
       ],
       "type": "object"
     }
