@@ -175,7 +175,6 @@ class CorporationParser(private val jsonString: String, private var simulationDa
      */
     private fun parseCorpGarbageTypes(id: Int, garbageJson: JSONArray): Result<Unit> {
         for (garbage in garbageJson) {
-            garbage.toString()
             try {
                 val garbageType =
                     GarbageType.valueOf(

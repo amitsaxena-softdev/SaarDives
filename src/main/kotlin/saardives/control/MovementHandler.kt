@@ -479,21 +479,9 @@ class MovementHandler(
                 !it.isDamaged
         }
 
-        // val destTiles = otherShips.map { oceanMap.getShipTile(it) }.toSet()
-        //
-        val data = mutableMapOf<Tile, Collection<Ship>>()
-        for (otherShip in otherShips) {
-            val otherShipTile = oceanMap.getShipTile(otherShip)
-            if (data.contains(otherShipTile)) {
-                data[otherShipTile]?.plus(otherShip)
-            } else {
-                data[otherShipTile] = listOf(otherShip)
-            }
-        }
-
-        val path = pathFinder.getShortestPathToShip(shipTile, data)
-        // val path = pathFinder.getShortestPathToTileShip(shipTile, destTiles, ship.corporation.id)
-        // val path = pathFinder.getShortestPathToShip(shipTile, )
+        // Between equally close tiles the path finder picks the one whose first ship has the lowest ID.
+        val shipsByTile = otherShips.sortedBy { it.id }.groupBy { oceanMap.getShipTile(it) }
+        val path = pathFinder.getShortestPathToShip(shipTile, shipsByTile)
         val targetedTile = path.lastOrNull() ?: return emptyList()
         val targetedShip = oceanMap.getShipsOnTile(targetedTile).filter { it in otherShips }
             .minByOrNull { it.id } ?: return emptyList()

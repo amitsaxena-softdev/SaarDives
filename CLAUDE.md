@@ -43,7 +43,7 @@ Audience: engineers and recruiters looking at the owner's portfolio. The README 
 ## Conventions
 
 - Kotlin official code style, 4-space indentation, lines of at most 120 characters (detekt enforces this).
-- No `@Suppress` annotations.
+- No `@Suppress` annotations, and no compiler warnings: the build treats them as errors.
 - The log format is the contract: system tests compare the output line by line, so any change to a log message
   needs matching test changes.
 - Exit codes: 0 after help or a simulation, 1 if an input file cannot be used, 2 if the command line is wrong.

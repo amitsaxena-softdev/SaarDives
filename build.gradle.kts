@@ -42,6 +42,7 @@ kotlin {
     compilerOptions {
         jvmTarget = JvmTarget.JVM_17
         freeCompilerArgs.add("-Xjdk-release=17")
+        allWarningsAsErrors = true
     }
 }
 

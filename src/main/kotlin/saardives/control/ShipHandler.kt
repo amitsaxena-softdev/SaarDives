@@ -442,7 +442,7 @@ class ShipHandler(
 
         // Now logging
         val sortedLogShips = logShips.toSortedMap()
-        sortedLogShips.map {
+        sortedLogShips.forEach {
             val (harborId, repairCost) = it.value ?: Pair(null, null)
             if (harborId == null || repairCost == null) {
                 Logger.logRepair(it.key, null, null, false)

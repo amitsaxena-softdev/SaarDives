@@ -32,10 +32,9 @@ class TyphoonEvent(
         Logger.logEvent(id, JsonKeys.TYPHOON)
         val affectedTiles = oceanMap.getTilesInRadius(location, radius)
         createdGarbage.clear()
-        val affectedShips = mutableListOf<Ship>()
         maxGarbageID = oceanMap.getMaxGarbageId()
 
-        affectedTiles.map { affectedShips.addAll(oceanMap.getShipsOnTile(it)) }
+        val affectedShips = affectedTiles.flatMap { oceanMap.getShipsOnTile(it) }
 
         for (ship in affectedShips) {
             when (strength) {
