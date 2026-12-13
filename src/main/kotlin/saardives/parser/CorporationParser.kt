@@ -52,10 +52,8 @@ class CorporationParser(private val jsonString: String, private var simulationDa
             // add corporations to simulationData
             simulationData.corporations.putAll(corporationsById)
 
-            // Cross Validation in Corporations and Harbors
-            simulationData.harbors.values.forEach { harbor ->
-                require(validateHarborUsage(harbor).isSuccess)
-            }
+            // Every corporation that a harbor lists must exist
+            simulationData.harbors.values.forEach { requireListedCorporationsExist(it) }
 
             // parse ships
             val shipsJson = json.getJSONArray(JsonKeys.SHIPS)
@@ -90,20 +88,12 @@ class CorporationParser(private val jsonString: String, private var simulationDa
         }
     }
 
-    private fun validateHarborUsage(harbor: Harbor): Result<Unit> {
-        val corpIDs = harbor.corporations
-        for (corpID in corpIDs) {
-            val corpHarbors = simulationData.corpHarbors.get(corpID)
-            if (corpHarbors == null) {
-                return Result.failure(ParserException("Corporation $corpID has no harbors."))
-            }
-            for (corpHarbor in corpHarbors) {
-                if (!corpHarbor.corporations.contains(corpID)) {
-                    return Result.failure(ParserException("Cross Validation Problem"))
-                }
+    private fun requireListedCorporationsExist(harbor: Harbor) {
+        for (corpID in harbor.corporations) {
+            require(corpID in simulationData.corpHarbors) {
+                "Harbor ${harbor.id} lists corporation $corpID, which does not exist."
             }
         }
-        return Result.success(Unit)
     }
 
     /**
@@ -201,7 +191,9 @@ class CorporationParser(private val jsonString: String, private var simulationDa
                 }
 
                 // Checks if the harbor really belongs to this corporation
-                require(harbor.corporations.contains(corpID))
+                require(corpID in harbor.corporations) {
+                    "Corporation $corpID claims harbor $harborID, but the harbor does not list it."
+                }
 
                 // get tile of claimed harbor
                 val harborTile =
