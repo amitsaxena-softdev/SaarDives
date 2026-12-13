@@ -40,6 +40,8 @@ Audience: engineers and recruiters looking at the owner's portfolio. The README 
   use `detektMain` and friends: their type resolution reports false positives on Kotlin 2.5.
 - Run: `./gradlew run --args="--map <file> --corporations <file> --scenario <file> --max_ticks <n>"`; add
   `--out <file>` to write the log to a file, or run with `--help` for the options.
+- Jar: `./gradlew jar` builds `build/libs/saardives-<version>.jar`, which runs with `java -jar` and contains the
+  libraries and, in `META-INF`, `THIRD-PARTY-NOTICES.txt`.
 - Rewrite the example's log after an intended log change:
   ```
   ./gradlew run -q --args="--map examples/map.json --corporations examples/corporations.json --scenario examples/scenario.json --max_ticks 25" > examples/output.log
@@ -58,5 +60,7 @@ Audience: engineers and recruiters looking at the owner's portfolio. The README 
 - No global mutable state: whatever a run changes belongs to objects that its `Simulation` creates, such as
   `Statistics`. `Logger` only holds where the log goes.
 - Names, packages and comments are project-specific; the project's background is described only in the README.
+- When a run-time library is added, removed or updated, update `THIRD-PARTY-NOTICES.txt` to match: the jar ships
+  the libraries, so it must ship their licences and notices too.
 - Every bug fix comes with a regression test that fails without the fix, usually a system test in
   `regression/` with its scenario in `src/test/resources`.

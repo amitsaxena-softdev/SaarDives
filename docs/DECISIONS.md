@@ -2,6 +2,22 @@
 
 Newest first.
 
+## 2026-12-13: One runnable jar that carries its libraries and their licences
+
+**Decision:** `./gradlew jar` builds a single jar with the run-time libraries unpacked into it, and
+`THIRD-PARTY-NOTICES.txt` in `META-INF`. The jar is marked `Multi-Release`, like three of the libraries, and leaves
+out their `module-info.class` files.
+
+**Reason:** A stranger needs only Java to run one file with `java -jar`. Shipping the libraries means shipping their
+licence terms: the MIT licences require their copyright notices, and the Apache licence requires its text and the
+Kotlin NOTICE file. Without the `Multi-Release` attribute, the jar would use other SnakeYAML classes than
+`./gradlew run` does on Java 9 and newer.
+
+**Rejected alternatives:** The application plugin's zip with start scripts and a `lib` folder, which is more to
+download and unpack for the same result; the Shadow plugin, a build dependency for what a few lines of the `jar`
+task do; building the jar from `compileClasspath`, as before, which would miss any library needed only at run
+time.
+
 ## 2026-12-13: The README's example is checked against its recorded log
 
 **Decision:** `examples/` holds a small two-corporation scenario that shows every kind of event, and

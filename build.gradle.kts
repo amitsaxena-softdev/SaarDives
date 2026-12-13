@@ -147,6 +147,9 @@ tasks.build {
     dependsOn(tasks.jacocoTestReport)
 }
 
+// One runnable jar with the libraries inside, for `java -jar`, and their licences in META-INF. Kotlin, org.json and
+// SnakeYAML are multi-release jars, so this jar is one too. The libraries' module descriptors stay out: they would
+// describe a library, not this jar.
 tasks.jar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
@@ -155,13 +158,13 @@ tasks.jar {
             "Main-Class" to application.mainClass,
             "Implementation-Title" to "SaarDives",
             "Implementation-Version" to project.version,
+            "Multi-Release" to "true",
         )
     }
 
-    dependsOn(configurations.compileClasspath)
-    from({
-        configurations.compileClasspath.get()
-            .filter { it.name.endsWith("jar") }
-            .map { zipTree(it) }
-    })
+    val runtimeLibraries = configurations.runtimeClasspath
+    dependsOn(runtimeLibraries)
+    from({ runtimeLibraries.get().filter { it.name.endsWith("jar") }.map { zipTree(it) } })
+    from("THIRD-PARTY-NOTICES.txt") { into("META-INF") }
+    exclude("module-info.class", "META-INF/versions/*/module-info.class")
 }
