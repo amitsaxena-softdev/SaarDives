@@ -370,7 +370,7 @@ class CorporationParser(private val jsonString: String, private var simulationDa
         // check garbage capacity
         if (ship.type == ShipType.COLLECTING) {
             for ((gT, amount) in ship.maxGarbageCapacity) {
-                if (amount > gT.maxCap || amount < gT.minCap) {
+                if (amount !in gT.capacityLimits) {
                     return Result.failure(ParserException("Garbage capacity $amount invalid for type $gT."))
                 }
                 if (!doesCollect(corporation, gT)) {
@@ -400,26 +400,17 @@ class CorporationParser(private val jsonString: String, private var simulationDa
      * Checks that the ship properties are within their bounds.
      */
     private fun checkShipProperties(ship: Ship): Result<Unit> {
-        val sT = ship.type
-
-        return if (ship.maxVelocity > sT.maxVelMax || ship.maxVelocity < sT.maxVelMin) {
-            // violation to maxVel
-            Result.failure(ParserException("Velocity ${ship.maxVelocity} invalid for type $sT."))
-        } else if (ship.acceleration > sT.accelMax || ship.acceleration < sT.accelMin) {
-            // violation to acceleration
-            Result.failure(ParserException("Acceleration ${ship.acceleration} invalid for type $sT."))
-        } else if (ship.maxFuel > sT.fuelCapMax || ship.maxFuel < sT.fuelCapMin) {
-            // violation to fuel capacity
-            Result.failure(ParserException("Fuel Capacity ${ship.maxFuel} invalid for type $sT."))
-        } else if (ship.fuelConsumption > sT.fuelConsumpMax || ship.fuelConsumption < sT.fuelConsumpMin) {
-            // violation to fuel consumption
-            Result.failure(ParserException("Fuel Consumption ${ship.fuelConsumption} invalid for type $sT."))
-        } else if (ship.visibilityRange > sT.visRangeMax || ship.visibilityRange < sT.visRangeMin) {
-            // violation to fuel consumption
-            Result.failure(ParserException("Visibility Range ${ship.visibilityRange} invalid for type $sT."))
-        } else {
-            Result.success(Unit)
+        val limits = ship.type.limits
+            ?: return Result.failure(ParserException("Ship ${ship.id}: the file cannot list ${ship.type} ships."))
+        val problem = when {
+            ship.maxVelocity !in limits.maxVelocity -> "Velocity ${ship.maxVelocity}"
+            ship.acceleration !in limits.acceleration -> "Acceleration ${ship.acceleration}"
+            ship.maxFuel !in limits.fuelCapacity -> "Fuel Capacity ${ship.maxFuel}"
+            ship.fuelConsumption !in limits.fuelConsumption -> "Fuel Consumption ${ship.fuelConsumption}"
+            ship.visibilityRange !in limits.visibilityRange -> "Visibility Range ${ship.visibilityRange}"
+            else -> return Result.success(Unit)
         }
+        return Result.failure(ParserException("$problem invalid for type ${ship.type}."))
     }
 
     /**
